@@ -62,12 +62,15 @@ a {
 .ltr-isolate {
   direction: ltr;
   unicode-bidi: isolate;
-  display: inline-block;
+  display: inline;
+  overflow-wrap: anywhere;
 }
 
 /* App Shell */
 .app-shell {
   min-height: 100vh;
+  width: 100%;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
 }
@@ -92,6 +95,7 @@ a {
 
 .main-content {
   flex: 1;
+  min-width: 0;
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
@@ -185,6 +189,8 @@ a {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 16px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card-highlight {
@@ -196,29 +202,36 @@ a {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
 .grid-stats {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
 @media (min-width: 640px) {
   .grid-stats {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 .weeks-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  width: 100%;
+}
+
+.weeks-grid > * {
+  min-width: 0;
+  overflow: hidden;
 }
 
 @media (min-width: 640px) {
   .weeks-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -226,10 +239,13 @@ a {
 .btn {
   min-height: 44px;
   min-width: 44px;
+  max-width: 100%;
   padding: 10px 16px;
   border-radius: var(--radius-md);
   font-size: 14px;
   font-weight: 700;
+  white-space: normal;
+  text-align: center;
   display: inline-flex;
   align-items: center;
   justify-content: center;

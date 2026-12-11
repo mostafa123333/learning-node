@@ -1,6 +1,6 @@
 import { ArrowLeft, Check, FolderGit2, ShieldCheck } from 'lucide-react';
 import type { PortfolioChecklistItem, Week } from '../types/roadmap';
-import { isWeekComplete } from '../utils/roadmapLogic';
+import { isCapstoneCompletedForWeek } from '../utils/roadmapLogic';
 import { FormattedArabicText, LtrSpan } from './LtrText';
 
 interface ProjectsPortfolioViewProps {
@@ -18,30 +18,15 @@ export function ProjectsPortfolioView({
 }: ProjectsPortfolioViewProps) {
   const milestoneWeeks = weeks.filter((w) => Boolean(w.project));
 
-  const isCapstoneComplete = (weekNumber: number): boolean => {
-    // WorkTrack spans Weeks 18-19; HelpDesk Live spans Weeks 20-21; Booky is Week 17
-    if (weekNumber === 19) {
-      const w18 = weeks.find((w) => w.number === 18);
-      const w19 = weeks.find((w) => w.number === 19);
-      return Boolean(w18 && w19 && isWeekComplete(w18) && isWeekComplete(w19));
-    }
-    if (weekNumber === 21) {
-      const w20 = weeks.find((w) => w.number === 20);
-      const w21 = weeks.find((w) => w.number === 21);
-      return Boolean(w20 && w21 && isWeekComplete(w20) && isWeekComplete(w21));
-    }
-    const target = weeks.find((w) => w.number === weekNumber);
-    return Boolean(target && isWeekComplete(target));
-  };
-
   const getWeekSpanLabel = (weekNumber: number): string => {
-    if (weekNumber === 19) return 'الأسابيع 18–19';
-    if (weekNumber === 21) return 'الأسابيع 20–21';
+    if (weekNumber === 24) return 'الأسابيع 23–24';
+    if (weekNumber === 27) return 'الأسابيع 25–27';
+    if (weekNumber === 29) return 'الأسابيع 28–29';
     return `الأسبوع ${weekNumber}`;
   };
 
   const completedProjectsCount = milestoneWeeks.filter((w) =>
-    isCapstoneComplete(w.number)
+    isCapstoneCompletedForWeek(weeks, w.number)
   ).length;
   const checkedPortfolioCount = portfolioChecklist.filter((i) => i.checked).length;
 
@@ -85,10 +70,16 @@ export function ProjectsPortfolioView({
         </div>
 
         {milestoneWeeks.map((week, index) => {
-          const complete = isCapstoneComplete(week.number);
+          const complete = isCapstoneCompletedForWeek(weeks, week.number);
           const project = week.project!;
           const jumpWeek =
-            week.number === 19 ? 18 : week.number === 21 ? 20 : week.number;
+            week.number === 24
+              ? 23
+              : week.number === 27
+                ? 25
+                : week.number === 29
+                  ? 28
+                  : week.number;
 
           return (
             <article

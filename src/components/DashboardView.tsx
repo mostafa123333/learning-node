@@ -55,7 +55,7 @@ export function DashboardView({
           <LtrSpan>Ultimate NodeJS Backend Mastery</LtrSpan>
         </h1>
         <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-muted)' }}>
-          خطة <LtrSpan>22</LtrSpan> أسبوعاً الأساسية • <LtrSpan>{hoursPerWeek}h / week</LtrSpan>
+          خطة <LtrSpan>30</LtrSpan> أسبوعاً مريحة • <LtrSpan>{hoursPerWeek}h / week</LtrSpan>
         </p>
       </header>
 
@@ -71,7 +71,7 @@ export function DashboardView({
         >
           <div>
             <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-              تقدم الكورس الأساسي (أسابيع 1–22)
+              تقدم الكورس الأساسي (أسابيع 1–30)
             </div>
             <div style={{ fontSize: '28px', fontWeight: 800, color: '#5eead4' }}>
               <LtrSpan>{stats.progressPercent}%</LtrSpan>
@@ -164,7 +164,7 @@ export function DashboardView({
       <section
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))',
           gap: '12px',
         }}
       >
@@ -247,10 +247,13 @@ export function DashboardView({
           {nextAction.type !== 'all_done' && (
             <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
               الأسبوع {nextAction.topic.weekNumber} •{' '}
-              <LtrSpan>
-                {nextAction.topic.lessonRef}
-                {nextAction.topic.durationLabel ? ` • ${nextAction.topic.durationLabel}` : ''}
-              </LtrSpan>
+              <FormattedArabicText text={nextAction.topic.lessonRef} />
+              {nextAction.topic.durationLabel ? (
+                <>
+                  {' '}
+                  • <FormattedArabicText text={nextAction.topic.durationLabel} />
+                </>
+              ) : null}
             </span>
           )}
         </div>
@@ -357,7 +360,7 @@ export function DashboardView({
             <Trophy size={28} color="#fcd34d" />
             <div>
               <div style={{ fontSize: '16px', fontWeight: 800, color: '#5eead4' }}>
-                مبروك! خلصت الـ 22 أسبوع الأساسية بالكامل
+                مبروك! خلصت الـ 30 أسبوع الأساسية بالكامل
               </div>
               <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
                 تقدر دلوقتي تراجع مسار الإنترفيو (<LtrSpan>دروس 22–32</LtrSpan>) وتجهز
@@ -368,7 +371,7 @@ export function DashboardView({
         )}
       </section>
 
-      {/* Quick Jump to All 22 Core Weeks */}
+      {/* Quick Jump to All 30 Core Weeks */}
       <section className="section-stack">
         <div
           style={{
@@ -378,7 +381,7 @@ export function DashboardView({
           }}
         >
           <h2 style={{ margin: 0, fontSize: '17px', fontWeight: 700 }}>
-            الانتقال السريع للأسابيع (1 – 22)
+            الانتقال السريع للأسابيع (1 – 30)
           </h2>
           <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
             اضغط على أي أسبوع للتفاصيل
@@ -444,10 +447,13 @@ export function DashboardView({
                   style={{
                     fontSize: '11px',
                     color: 'var(--text-secondary)',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
+                    lineHeight: 1.4,
                     width: '100%',
+                    minWidth: 0,
+                    overflow: 'hidden',
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
                   }}
                 >
                   <LtrSpan>{week.title}</LtrSpan>

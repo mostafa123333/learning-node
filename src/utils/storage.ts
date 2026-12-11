@@ -7,8 +7,8 @@ import {
 import type { AppState } from '../types/roadmap';
 import { getLocalDateKey } from './dateUtils';
 
-export const STORAGE_KEY = 'v2_course_roadmap';
-export const SCHEMA_VERSION = 2;
+export const STORAGE_KEY = 'v3_course_30w';
+export const SCHEMA_VERSION = 3;
 
 export function createInitialState(): AppState {
   const today = getLocalDateKey();

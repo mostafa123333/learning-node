@@ -23,6 +23,28 @@ export function isWeekComplete(week: Week): boolean {
   return week.topics.length > 0 && week.topics.every((t) => t.status === 'done');
 }
 
+export const CAPSTONE_GROUPS: Record<number, number[]> = {
+  23: [23, 24],
+  24: [23, 24],
+  25: [25, 26, 27],
+  26: [25, 26, 27],
+  27: [25, 26, 27],
+  28: [28, 29],
+  29: [28, 29],
+};
+
+export function isCapstoneCompletedForWeek(
+  weeks: Week[],
+  weekNumber: number
+): boolean {
+  const group = CAPSTONE_GROUPS[weekNumber];
+  if (!group) return false;
+  return group.every((num) => {
+    const w = weeks.find((item) => item.number === num);
+    return Boolean(w && isWeekComplete(w));
+  });
+}
+
 export function getWeekProgress(week: Week): {
   completed: number;
   total: number;

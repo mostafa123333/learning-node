@@ -25,7 +25,11 @@ import type {
   TopicStatus,
 } from './types/roadmap';
 import { computeStreak, diffDays, getLocalDateKey } from './utils/dateUtils';
-import { getNextReviewDate, isWeekComplete } from './utils/roadmapLogic';
+import {
+  CAPSTONE_GROUPS,
+  getNextReviewDate,
+  isCapstoneCompletedForWeek,
+} from './utils/roadmapLogic';
 import {
   createInitialState,
   exportStateAsJson,
@@ -143,9 +147,10 @@ export function App() {
       if (!targetTopic || targetTopic.status === newStatus) return;
 
       const oldStatus = targetTopic.status;
-      const targetWeek = state.weeks.find((w) => w.number === targetTopic.weekNumber);
-      const weekHadProject = Boolean(targetWeek?.project);
-      const weekWasComplete = targetWeek ? isWeekComplete(targetWeek) : false;
+      const inCapstoneGroup = Boolean(CAPSTONE_GROUPS[targetTopic.weekNumber]);
+      const capstoneWasComplete = inCapstoneGroup
+        ? isCapstoneCompletedForWeek(state.weeks, targetTopic.weekNumber)
+        : false;
 
       const shouldLog =
         newStatus === 'learning' || newStatus === 'done' || newStatus === 'needs_review';
@@ -165,10 +170,11 @@ export function App() {
           topics: week.topics.map(applyStatus),
         }));
 
-        const updatedWeek = nextWeeks.find((w) => w.number === targetTopic.weekNumber);
-        const weekNowComplete = updatedWeek ? isWeekComplete(updatedWeek) : false;
+        const capstoneNowComplete = inCapstoneGroup
+          ? isCapstoneCompletedForWeek(nextWeeks, targetTopic.weekNumber)
+          : false;
 
-        if (weekHadProject && !weekWasComplete && weekNowComplete) {
+        if (inCapstoneGroup && !capstoneWasComplete && capstoneNowComplete) {
           pushToast('عاش! ده مشروع يتحط في الـ CV بثقة', 'success');
         } else if (oldStatus === 'not_started' && newStatus === 'learning') {
           pushToast('يلا بينا، نص ساعة بس وهتلاقي الدنيا اتوضحت', 'info');
@@ -281,15 +287,17 @@ export function App() {
   const handleMasterTopic = useCallback(
     (topicId: string) => {
       const nowIso = new Date().toISOString();
-      let weekHadProject = false;
-      let weekWasComplete = false;
+      let inCapstoneGroup = false;
+      let capstoneWasComplete = false;
       let targetWeekNumber = 1;
 
       for (const week of state.weeks) {
         if (week.topics.some((t) => t.id === topicId)) {
           targetWeekNumber = week.number;
-          weekHadProject = Boolean(week.project);
-          weekWasComplete = isWeekComplete(week);
+          inCapstoneGroup = Boolean(CAPSTONE_GROUPS[targetWeekNumber]);
+          capstoneWasComplete = inCapstoneGroup
+            ? isCapstoneCompletedForWeek(state.weeks, targetWeekNumber)
+            : false;
           break;
         }
       }
@@ -310,10 +318,11 @@ export function App() {
           topics: week.topics.map(markMastered),
         }));
 
-        const updatedWeek = nextWeeks.find((w) => w.number === targetWeekNumber);
-        const weekNowComplete = updatedWeek ? isWeekComplete(updatedWeek) : false;
+        const capstoneNowComplete = inCapstoneGroup
+          ? isCapstoneCompletedForWeek(nextWeeks, targetWeekNumber)
+          : false;
 
-        if (weekHadProject && !weekWasComplete && weekNowComplete) {
+        if (inCapstoneGroup && !capstoneWasComplete && capstoneNowComplete) {
           pushToast('عاش! ده مشروع يتحط في الـ CV بثقة', 'success');
         } else {
           pushToast('ده مش مذاكرة، ده شغل حقيقي', 'success');

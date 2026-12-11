@@ -86,6 +86,7 @@ export function WeekView({
                 style={{
                   display: 'flex',
                   alignItems: 'center',
+                  flexWrap: 'wrap',
                   gap: '6px',
                   fontSize: '13px',
                   color: 'var(--text-muted)',
@@ -93,6 +94,11 @@ export function WeekView({
               >
                 <Clock size={14} />
                 <span>الوقت المقدر: {week.hours} ساعات</span>
+                {week.videoSummary && (
+                  <span>
+                    • <FormattedArabicText text={week.videoSummary} />
+                  </span>
+                )}
               </div>
             </div>
 
@@ -192,7 +198,7 @@ export function WeekView({
                     flexWrap: 'wrap',
                   }}
                 >
-                  <div style={{ flex: 1, minWidth: '200px' }}>
+                  <div style={{ flex: 1, minWidth: 'min(200px, 100%)' }}>
                     <div
                       style={{
                         display: 'inline-flex',
@@ -208,10 +214,15 @@ export function WeekView({
                       }}
                     >
                       <PlayCircle size={13} />
-                      <LtrSpan>
-                        {topic.lessonRef}
-                        {topic.durationLabel ? ` • ${topic.durationLabel}` : ''}
-                      </LtrSpan>
+                      <span>
+                        <FormattedArabicText text={topic.lessonRef} />
+                        {topic.durationLabel ? (
+                          <>
+                            {' '}
+                            • <FormattedArabicText text={topic.durationLabel} />
+                          </>
+                        ) : null}
+                      </span>
                     </div>
 
                     <h2 style={{ margin: '0 0 6px', fontSize: '16px', fontWeight: 700 }}>

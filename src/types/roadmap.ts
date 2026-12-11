@@ -29,9 +29,10 @@ export interface MilestoneProject {
 }
 
 export interface Week {
-  number: number; // 1-22
+  number: number; // 1-30
   title: string;
   hours: number;
+  videoSummary?: string;
   task: string;
   topics: Topic[];
   project?: MilestoneProject;

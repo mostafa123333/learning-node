@@ -124,10 +124,15 @@ export function TopicDetailView({
           }}
         >
           <PlayCircle size={14} />
-          <LtrSpan>
-            {topic.lessonRef}
-            {topic.durationLabel ? ` • ${topic.durationLabel}` : ''}
-          </LtrSpan>
+          <span>
+            <FormattedArabicText text={topic.lessonRef} />
+            {topic.durationLabel ? (
+              <>
+                {' '}
+                • <FormattedArabicText text={topic.durationLabel} />
+              </>
+            ) : null}
+          </span>
         </div>
 
         <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 800 }}>
