@@ -8,8 +8,10 @@ export interface ChecklistItem {
 
 export interface Topic {
   id: string;
-  weekNumber: number;
+  weekNumber: number; // 1-22 for core weeks, 0 for foundation (1-8), -1 for optional interview prep
   name: string;
+  lessonRef: string; // e.g. "درس 9" or "دروس 33–39"
+  durationLabel?: string; // e.g. "56m"
   resourceLabel: string;
   resourceUrl: string | null;
   status: TopicStatus;
@@ -27,7 +29,8 @@ export interface MilestoneProject {
 }
 
 export interface Week {
-  number: number;
+  number: number; // 1-22
+  title: string;
   hours: number;
   task: string;
   topics: Topic[];
@@ -50,7 +53,9 @@ export interface UserState {
 
 export interface AppState {
   schemaVersion: number;
-  weeks: Week[];
+  foundationTopics: Topic[]; // Lessons 1-8 pre-marked done
+  weeks: Week[]; // 22 core weeks
+  interviewTopics: Topic[]; // Lessons 22-32 optional interview prep
   portfolioChecklist: PortfolioChecklistItem[];
   user: UserState;
 }
@@ -61,6 +66,7 @@ export type ActiveTab =
   | 'topic'
   | 'review'
   | 'projects'
+  | 'interview'
   | 'settings';
 
 export type ToastVariant = 'info' | 'success' | 'streak' | 'welcome';

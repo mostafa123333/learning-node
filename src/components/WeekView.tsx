@@ -7,6 +7,7 @@ import {
   ExternalLink,
   FolderGit2,
   Hammer,
+  PlayCircle,
   Search,
 } from 'lucide-react';
 import type { TopicStatus, Week } from '../types/roadmap';
@@ -15,6 +16,7 @@ import { FormattedArabicText, LtrSpan } from './LtrText';
 
 interface WeekViewProps {
   week: Week;
+  totalWeeks: number;
   onChangeWeek: (weekNumber: number) => void;
   onSelectTopic: (topicId: string) => void;
   onChangeTopicStatus: (topicId: string, status: TopicStatus) => void;
@@ -38,6 +40,7 @@ const FILTER_OPTIONS: { value: StatusFilter; label: string }[] = [
 
 export function WeekView({
   week,
+  totalWeeks,
   onChangeWeek,
   onSelectTopic,
   onChangeTopicStatus,
@@ -76,8 +79,8 @@ export function WeekView({
             </button>
 
             <div>
-              <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 800 }}>
-                الأسبوع {week.number}
+              <h1 style={{ margin: 0, fontSize: '19px', fontWeight: 800 }}>
+                الأسبوع {week.number}: <LtrSpan>{week.title}</LtrSpan>
               </h1>
               <div
                 style={{
@@ -96,10 +99,10 @@ export function WeekView({
             <button
               type="button"
               className="btn btn-secondary"
-              disabled={week.number >= 24}
+              disabled={week.number >= totalWeeks}
               onClick={() => onChangeWeek(week.number + 1)}
               aria-label="الأسبوع التالي"
-              style={{ opacity: week.number >= 24 ? 0.4 : 1, padding: '8px 12px' }}
+              style={{ opacity: week.number >= totalWeeks ? 0.4 : 1, padding: '8px 12px' }}
             >
               <ChevronLeft size={18} />
             </button>
@@ -112,7 +115,7 @@ export function WeekView({
             value={week.number}
             onChange={(e) => onChangeWeek(Number(e.target.value))}
           >
-            {Array.from({ length: 24 }, (_, i) => i + 1).map((num) => (
+            {Array.from({ length: totalWeeks }, (_, i) => i + 1).map((num) => (
               <option key={num} value={num}>
                 الأسبوع {num}
               </option>
@@ -190,6 +193,27 @@ export function WeekView({
                   }}
                 >
                   <div style={{ flex: 1, minWidth: '200px' }}>
+                    <div
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        color: '#5eead4',
+                        background: 'var(--accent-soft)',
+                        padding: '3px 10px',
+                        borderRadius: '999px',
+                        marginBottom: '8px',
+                      }}
+                    >
+                      <PlayCircle size={13} />
+                      <LtrSpan>
+                        {topic.lessonRef}
+                        {topic.durationLabel ? ` • ${topic.durationLabel}` : ''}
+                      </LtrSpan>
+                    </div>
+
                     <h2 style={{ margin: '0 0 6px', fontSize: '16px', fontWeight: 700 }}>
                       <FormattedArabicText text={topic.name} />
                     </h2>
@@ -249,7 +273,7 @@ export function WeekView({
                       rel="noopener noreferrer"
                       className="btn btn-secondary"
                       style={{ fontSize: '13px' }}
-                      title="المصدر من الخارطة (اضغط للبحث أو أضف الرابط المباشر من تفاصيل الموضوع)"
+                      title="المصدر من الكورس (اضغط للبحث أو أضف رابط الدرس المباشر من التفاصيل)"
                     >
                       <Search size={15} />
                       <FormattedArabicText text={topic.resourceLabel} />
@@ -291,7 +315,7 @@ export function WeekView({
         </p>
       </section>
 
-      {/* Milestone Project Card (Weeks 3, 6, 9, 12, 15, 18, 21, 24) */}
+      {/* Milestone Project Card */}
       {week.project && (
         <section
           className="card section-stack"
@@ -312,7 +336,7 @@ export function WeekView({
             }}
           >
             <FolderGit2 size={18} />
-            المشروع الحقيقي: <LtrSpan>{week.project.title}</LtrSpan>
+            المشروع الرئيسي: <LtrSpan>{week.project.title}</LtrSpan>
           </div>
           <ul
             style={{

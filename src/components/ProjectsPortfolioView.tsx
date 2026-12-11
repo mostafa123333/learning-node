@@ -17,7 +17,32 @@ export function ProjectsPortfolioView({
   onTogglePortfolioItem,
 }: ProjectsPortfolioViewProps) {
   const milestoneWeeks = weeks.filter((w) => Boolean(w.project));
-  const completedProjectsCount = milestoneWeeks.filter((w) => isWeekComplete(w)).length;
+
+  const isCapstoneComplete = (weekNumber: number): boolean => {
+    // WorkTrack spans Weeks 18-19; HelpDesk Live spans Weeks 20-21; Booky is Week 17
+    if (weekNumber === 19) {
+      const w18 = weeks.find((w) => w.number === 18);
+      const w19 = weeks.find((w) => w.number === 19);
+      return Boolean(w18 && w19 && isWeekComplete(w18) && isWeekComplete(w19));
+    }
+    if (weekNumber === 21) {
+      const w20 = weeks.find((w) => w.number === 20);
+      const w21 = weeks.find((w) => w.number === 21);
+      return Boolean(w20 && w21 && isWeekComplete(w20) && isWeekComplete(w21));
+    }
+    const target = weeks.find((w) => w.number === weekNumber);
+    return Boolean(target && isWeekComplete(target));
+  };
+
+  const getWeekSpanLabel = (weekNumber: number): string => {
+    if (weekNumber === 19) return 'الأسابيع 18–19';
+    if (weekNumber === 21) return 'الأسابيع 20–21';
+    return `الأسبوع ${weekNumber}`;
+  };
+
+  const completedProjectsCount = milestoneWeeks.filter((w) =>
+    isCapstoneComplete(w.number)
+  ).length;
   const checkedPortfolioCount = portfolioChecklist.filter((i) => i.checked).length;
 
   return (
@@ -27,12 +52,12 @@ export function ProjectsPortfolioView({
           المشاريع والبورتفوليو
         </h1>
         <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-muted)' }}>
-          8 مشاريع حقيقية (كل 3 أسابيع) + قائمة جاهزية البورتفوليو لمطور{' '}
-          <LtrSpan>Junior Backend</LtrSpan>
+          3 مشاريع تخرج كبرى (<LtrSpan>Booky, WorkTrack, HelpDesk Live</LtrSpan>) + قائمة
+          جاهزية <LtrSpan>Junior Backend</LtrSpan>
         </p>
       </header>
 
-      {/* 8 Milestone Projects */}
+      {/* 3 Major Course Capstones */}
       <section className="section-stack">
         <div
           style={{
@@ -52,7 +77,7 @@ export function ProjectsPortfolioView({
             }}
           >
             <FolderGit2 size={18} color="#fcd34d" />
-            مواصفات المشاريع الحقيقية
+            مشاريع الكورس الكبرى
           </h2>
           <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
             {completedProjectsCount} / {milestoneWeeks.length} مكتمل
@@ -60,8 +85,10 @@ export function ProjectsPortfolioView({
         </div>
 
         {milestoneWeeks.map((week, index) => {
-          const complete = isWeekComplete(week);
+          const complete = isCapstoneComplete(week.number);
           const project = week.project!;
+          const jumpWeek =
+            week.number === 19 ? 18 : week.number === 21 ? 20 : week.number;
 
           return (
             <article
@@ -84,7 +111,7 @@ export function ProjectsPortfolioView({
               >
                 <div>
                   <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                    المشروع {index + 1} — الأسبوع {week.number}
+                    المشروع {index + 1} — {getWeekSpanLabel(week.number)}
                   </div>
                   <h3 style={{ margin: '4px 0 0', fontSize: '16px', fontWeight: 800 }}>
                     <LtrSpan>{project.title}</LtrSpan>
@@ -120,9 +147,9 @@ export function ProjectsPortfolioView({
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  onClick={() => onSelectWeek(week.number)}
+                  onClick={() => onSelectWeek(jumpWeek)}
                 >
-                  الانتقال للأسبوع {week.number}
+                  الانتقال للأسبوع {jumpWeek}
                   <ArrowLeft size={16} />
                 </button>
               </div>
@@ -131,7 +158,7 @@ export function ProjectsPortfolioView({
         })}
       </section>
 
-      {/* Junior Backend Portfolio Checklist */}
+      {/* Junior Backend Readiness Checklist */}
       <section className="card section-stack">
         <div
           style={{
@@ -153,7 +180,7 @@ export function ProjectsPortfolioView({
             }}
           >
             <ShieldCheck size={18} color="#14b8a6" />
-            قائمة مراجعة البورتفوليو (<LtrSpan>GitHub</LtrSpan>)
+            قائمة جاهزية <LtrSpan>Junior Backend</LtrSpan>
           </h2>
           <span style={{ fontSize: '13px', color: '#5eead4', fontWeight: 700 }}>
             {checkedPortfolioCount} / {portfolioChecklist.length}
@@ -161,9 +188,8 @@ export function ProjectsPortfolioView({
         </div>
 
         <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted)' }}>
-          لإقناع أصحاب العمل في مقابلات <LtrSpan>Junior Node.js/Backend</LtrSpan>، يجب أن
-          يحتوي حسابك على <LtrSpan>GitHub</LtrSpan> على 3 إلى 4 مشاريع قوية تغطي البنود
-          التالية:
+          تأكد من توفر هذه العناصر الأساسية في مشاريعك على <LtrSpan>GitHub</LtrSpan> قبل
+          التقديم للوظائف:
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

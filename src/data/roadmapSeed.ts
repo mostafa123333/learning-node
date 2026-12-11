@@ -1,31 +1,39 @@
-import type { PortfolioChecklistItem, Topic, Week } from '../types/roadmap';
+import type { PortfolioChecklistItem, Topic, TopicStatus, Week } from '../types/roadmap';
 
 function makeTopic(
   weekNumber: number,
   index: number,
   name: string,
+  lessonRef: string,
   resourceLabel: string,
   outcomes: string[],
   taskChecklist: string[],
-  resourceUrl: string | null = null
+  options?: {
+    durationLabel?: string;
+    status?: TopicStatus;
+    resourceUrl?: string | null;
+  }
 ): Topic {
-  const id = `w${weekNumber}-t${index}`;
+  const prefix = weekNumber === 0 ? 'f' : weekNumber === -1 ? 'iv' : `w${weekNumber}`;
+  const id = `${prefix}-t${index}`;
   return {
     id,
     weekNumber,
     name,
+    lessonRef,
+    durationLabel: options?.durationLabel,
     resourceLabel,
-    resourceUrl,
-    status: 'not_started',
+    resourceUrl: options?.resourceUrl ?? null,
+    status: options?.status ?? 'not_started',
     outcomes: outcomes.map((label, i) => ({
       id: `${id}-o${i + 1}`,
       label,
-      checked: false,
+      checked: options?.status === 'done',
     })),
     taskChecklist: taskChecklist.map((label, i) => ({
       id: `${id}-c${i + 1}`,
       label,
-      checked: false,
+      checked: options?.status === 'done',
     })),
     notes: '',
     reviewCount: 0,
@@ -34,1019 +42,812 @@ function makeTopic(
   };
 }
 
+export const INITIAL_FOUNDATION_TOPICS: Topic[] = [
+  makeTopic(
+    0,
+    1,
+    'Welcome & Setup, JS Execution, Variables, Operators, Functions, Working with Input & Output (Node Focus)',
+    'دروس 1–8',
+    'Ultimate NodeJS Backend Developer Mastery — Lessons 1–8',
+    [
+      'إعداد بيئة Node.js وفهم طريقة تنفيذ JavaScript في الطرفية',
+      'إتقان المتغيرات والمعاملات والدوال وقراءة المدخلات والمخرجات في Node',
+    ],
+    [
+      'تثبيت Node.js وتشغيل أول سكربت من الطرفية',
+      'التمرن على قراءة Input/Output في Node.js',
+    ],
+    { status: 'done' }
+  ),
+];
+
+export const INITIAL_INTERVIEW_TOPICS: Topic[] = [
+  makeTopic(
+    -1,
+    1,
+    'JS Engine',
+    'درس 22',
+    'Ultimate NodeJS — Lesson 22',
+    ['فهم آلية عمل محرك V8 والتحويل من AST إلى Bytecode وJIT'],
+    ['تلخيص دورة حياة تنفيذ الكود داخل V8']
+  ),
+  makeTopic(
+    -1,
+    2,
+    'Execution Context',
+    'درس 23',
+    'Ultimate NodeJS — Lesson 23',
+    ['التمييز بين Global وFunction Execution Context ومراحل Creation وExecution'],
+    ['تتبع Call Stack لدوال متداخلة']
+  ),
+  makeTopic(
+    -1,
+    3,
+    'Memory / Garbage Collection',
+    'درس 24',
+    'Ultimate NodeJS — Lesson 24',
+    ['فهم Stack مقابل Heap وآلية Mark-and-Sweep وتجنب Memory Leaks'],
+    ['مراجعة أسباب تسريب الذاكرة الشائعة في Node.js']
+  ),
+  makeTopic(
+    -1,
+    4,
+    'Closures',
+    'درس 25',
+    'Ultimate NodeJS — Lesson 25',
+    ['شرح كيف تحتفظ الدوال ببيئتها المعجمية بعد انتهاء الدالة الأم'],
+    ['كتابة مثال عملي لـ Closure لحفظ حالة خاصة']
+  ),
+  makeTopic(
+    -1,
+    5,
+    'Scope',
+    'درس 26',
+    'Ultimate NodeJS — Lesson 26',
+    ['التمييز بين Global وFunction وBlock Scope وScope Chain'],
+    ['مراجعة الفروق بين var وlet وconst']
+  ),
+  makeTopic(
+    -1,
+    6,
+    'Hoisting',
+    'درس 27',
+    'Ultimate NodeJS — Lesson 27',
+    ['فهم سلوك رفع المتغيرات والدوال وTemporal Dead Zone (TDZ)'],
+    ['توقع مخرجات أمثلة Hoisting في المقابلات']
+  ),
+  makeTopic(
+    -1,
+    7,
+    'this Keyword',
+    'درس 28',
+    'Ultimate NodeJS — Lesson 28',
+    ['تحديد قيمة this في الاستدعاء العادي، الكائنات، Arrow Functions، وcall/apply/bind'],
+    ['تطبيق bind وcall لحل فقدان السياق']
+  ),
+  makeTopic(
+    -1,
+    8,
+    'Prototypes',
+    'درس 29',
+    'Ultimate NodeJS — Lesson 29',
+    ['فهم Prototype Chain والوراثة في JavaScript وعلاقتها بـ class'],
+    ['تتبع البحث عن الخصائص عبر __proto__ وprototype']
+  ),
+  makeTopic(
+    -1,
+    9,
+    'Advanced Functions',
+    'درس 30',
+    'Ultimate NodeJS — Lesson 30',
+    ['استخدام Higher-Order Functions وCurrying وMemoization'],
+    ['بناء دالة Memoize بسيطة']
+  ),
+  makeTopic(
+    -1,
+    10,
+    'Performance',
+    'درس 31',
+    'Ultimate NodeJS — Lesson 31',
+    ['تحديد اختناقات الأداء في JS وتحسين الحلقات والذاكرة'],
+    ['قياس زمن التنفيذ باستخدام performance.now()']
+  ),
+  makeTopic(
+    -1,
+    11,
+    'JS Traps',
+    'درس 32',
+    'Ultimate NodeJS — Lesson 32',
+    ['تجنب الفخاخ الشائعة مثل Type Coercion و== مقابل === والنسخ السطحي'],
+    ['توثيق أشهر 5 أسئلة فخاخ للإنترفيو']
+  ),
+];
+
 export const INITIAL_WEEKS: Week[] = [
   {
     number: 1,
+    title: 'Errors & Essential Modern JS',
     hours: 6,
-    task: 'إنشاء Repository على GitHub وبناء سكربت يقرأ مدخلات المستخدم ويحفظها في JSON مع معالجة الأخطاء بـ try/catch',
+    task: 'كتابة سكربت Node CLI نظيف بصيغة ES-Module يستخدم destructuring وoptional chaining وarray methods ومعالجة الأخطاء بـ try/catch، ثم رفعه على GitHub. (ملاحظة: الدروس 10–13 و16–17 و21 اختيارية للمراجعة السريعة).',
     topics: [
       makeTopic(
         1,
         1,
-        'Git & GitHub • Networking & DNS',
-        'دليل Git & Networking (المصدر 1)',
+        'Errors, Debugging & Best Practices',
+        'درس 9',
+        'Ultimate NodeJS — Lesson 9',
         [
-          'فهم آلية عمل DNS وHTTP Requests بين العميل والخادم',
-          'إدارة الـ Commits والـ Branches والرفع على GitHub بثقة',
+          'التمييز بين أنواع الأخطاء في JS واستخدام try/catch/finally بشكل صحيح',
+          'استخدام أدوات Debugging لفحص المتغيرات وتتبّع Stack Trace',
         ],
         [
-          'إنشاء Repository جديد على GitHub وربطه محلياً',
-          'رفع الكود بـ git add وcommit وpush على الفرع الرئيسي',
-        ]
+          'إضافة try/catch مع رسائل خطأ واضحة في السكربت',
+          'اختبار مسار الخطأ والتأكد من عدم انهيار البرنامج فجأة',
+        ],
+        { durationLabel: '56m' }
       ),
       makeTopic(
         1,
         2,
-        'Async JS: Event Loop',
-        'Node.js Event Loop',
+        'Destructuring',
+        'درس 14',
+        'Ultimate NodeJS — Lesson 14',
         [
-          'شرح دور Call Stack وCallback Queue وMicrotask Queue في Event Loop',
-          'التمييز بين العمليات المتزامنة والعمليات غير المتزامنة (Non-blocking I/O)',
+          'استخراج القيم من الكائنات والمصفوفات مع القيم الافتراضية وإعادة التسمية',
         ],
-        [
-          'تتبع ترتيب تنفيذ أكواد setTimeout وPromise عملياً',
-          'تجنب حجب الـ Event Loop بالعمليات الثقيلة في السكربت',
-        ]
+        ['استخدام Object & Array Destructuring في قراءة مدخلات السكربت'],
+        { durationLabel: '41m' }
       ),
       makeTopic(
         1,
         3,
-        'Promises, Error Handling & Async/Await',
-        'Elzero Async JS',
+        'Spread & Rest Operators',
+        'درس 15',
+        'Ultimate NodeJS — Lesson 15',
         [
-          'كتابة دوال غير متزامنة باستخدام async/await بدلاً من التداخل المعقد',
-          'التعامل السليم مع الأخطاء باستخدام try/catch ورفض الـ Promise',
+          'استخدام Spread لنسخ ودمج الكائنات والمصفوفات بدون تعديل الأصل',
+          'استخدام Rest Parameters لاستقبال عدد مرن من المعاملات',
         ],
+        ['تطبيق Spread/Rest في دوال السكربت'],
+        { durationLabel: '40m' }
+      ),
+      makeTopic(
+        1,
+        4,
+        'Modules in Modern JS',
+        'درس 18',
+        'Ultimate NodeJS — Lesson 18',
         [
-          'بناء سكربت يقرأ مدخلات المستخدم ويحفظها في ملف JSON',
-          'تغليف عمليات القراءة والكتابة بـ try/catch لطباعة رسالة خطأ واضحة',
-        ]
+          'الفرق بين ES Modules (import/export) وCommonJS (require)',
+          'تفعيل "type": "module" في package.json وتنظيم الملفات',
+        ],
+        ['تقسيم السكربت إلى وحدات ES Modules نظيفة ورفع المشروع على GitHub'],
+        { durationLabel: '47m' }
+      ),
+      makeTopic(
+        1,
+        5,
+        'Optional Chaining & Nullish Coalescing',
+        'درس 19',
+        'Ultimate NodeJS — Lesson 19',
+        [
+          'الوصول الآمن للخصائص المتداخلة باستخدام ?. وتجنب TypeError',
+          'استخدام ?? لتعيين قيم افتراضية عند null/undefined فقط',
+        ],
+        ['استبدال الشروط الطويلة بـ ?. و?? في السكربت'],
+        { durationLabel: '36m' }
+      ),
+      makeTopic(
+        1,
+        6,
+        'Modern Array Methods',
+        'درس 20',
+        'Ultimate NodeJS — Lesson 20',
+        [
+          'استخدام map وfilter وreduce وfind وsome/every لتحويل البيانات بنمط نظيف',
+        ],
+        ['معالجة وتلخيص بيانات CLI باستخدام filter وmap وreduce'],
+        { durationLabel: '41m' }
       ),
     ],
   },
   {
     number: 2,
+    title: 'Asynchronous JavaScript (Core)',
     hours: 6,
-    task: 'بناء أداة CLI Expense Tracker لحفظ المصروفات في ملف محلي وحساب الإجمالي عبر process.argv',
+    task: 'بناء أداة جلب بيانات غير متزامنة (Async Data Fetcher) باستخدام Promise.all وasync/await مع معالجة أخطاء سليمة ومنطق إعادة المحاولة (Retry Logic).',
     topics: [
       makeTopic(
         2,
         1,
-        'Node.js Environment (fs, path, http Module)',
-        'Codezone Node.js',
+        'Intro to Async JS, Runtime & Event Loop, Event Loop Phases, Microtasks vs Macrotasks, Callbacks, Promises, Async/Await',
+        'دروس 33–39',
+        'Ultimate NodeJS — Lessons 33–39',
         [
-          'استخدام وحدة fs لقراءة وكتابة الملفات بشكل متزامن وغير متزامن',
-          'بناء مسارات ملفات متوافقة مع أنظمة التشغيل عبر وحدة path',
-          'إنشاء خادم HTTP أساسي باستخدام وحدة http المدمجة',
+          'فهم مراحل Event Loop والفرق بين Microtasks (Promises) وMacrotasks (Timers)',
+          'التحول من Callbacks إلى Promises ثم async/await بسلاسة',
         ],
         [
-          'تهيئة ملف JSON محلي لتخزين المصروفات عبر fs وpath',
-          'اختبار قراءة البيانات المحفوظة والتعامل مع حالة عدم وجود الملف',
+          'تتبع ترتيب تنفيذ أكواد Promise وsetTimeout عملياً',
+          'بناء دوال async/await نظيفة لجلب البيانات',
         ]
       ),
       makeTopic(
         2,
         2,
-        'CLI Apps & I/O',
-        'Node.js CLI & Files',
+        'Concurrency Patterns, Timers, Async Error Handling, Real-World Async',
+        'دروس 40–43',
+        'Ultimate NodeJS — Lessons 40–43',
         [
-          'تصميم أوامر سطر أوامر واضحة لإضافة وعرض وحذف البيانات',
-          'تنسيق المخرجات في الطرفية لقراءة سهلة وواضحة',
+          'تشغيل الطلبات المتوازية بـ Promise.all وPromise.allSettled',
+          'بناء آلية Retry ومعالجة أخطاء الشبكة في العمليات غير المتزامنة',
         ],
         [
-          'إضافة أمر لإدخال مصروف جديد (الوصف والمبلغ) وحفظه',
-          'إضافة أمر لعرض قائمة المصروفات وحساب الإجمالي',
-        ]
-      ),
-      makeTopic(
-        2,
-        3,
-        'process.argv',
-        'KMR Script • Node.js',
-        [
-          'قراءة وتحليل المعاملات الممررة للسكربت من خلال process.argv',
-          'التحقق من صحة المدخلات الرقمية قبل الحساب أو التخزين',
-        ],
-        [
-          'استخراج الأمر والقيم من process.argv.slice(2)',
-          'التحقق من وجود المبلغ كرقم صحيح قبل إضافته للإجمالي',
+          'تنفيذ Promise.all لجلب أكثر من مصدر بالتوازي',
+          'إضافة دالة Retry مع try/catch للتعامل مع فشل الطلبات',
         ]
       ),
     ],
   },
   {
     number: 3,
+    title: 'TypeScript Foundation',
     hours: 6,
-    task: 'المشروع الحقيقي 1: URL Shortener API (راجع تفاصيل المشاريع بالأسفل)',
+    task: 'تهيئة مشروع Node.js + TypeScript مع إعداد tsconfig.json صارم (Strict) وتعريف نماذج بيانات المجال (Domain Models) بالأنواع.',
     topics: [
       makeTopic(
         3,
         1,
-        'Express.js Basics',
-        'Codezone Express',
+        'Intro to TS for Backend, Setup TS with Node, Basic Types, Functions, Objects/Interfaces/Types, Union/Intersection/Literal, Enums',
+        'دروس 44–50',
+        'Ultimate NodeJS — Lessons 44–50',
         [
-          'إعداد تطبيق Express وتفعيل middleware مثل express.json()',
-          'تعريف المسارات (GET, POST) وإرسال استجابات JSON وأكواد HTTP المناسبة',
-          'تنفيذ إعادة التوجيه التلقائي (302 Redirect) عبر res.redirect()',
+          'إعداد TypeScript مع Node.js وضبط strict mode في tsconfig.json',
+          'تعريف Interfaces وType Aliases وUnion/Intersection/Literal Types وEnums',
         ],
         [
-          'إنشاء نقطة نهاية POST لتوليد Short Code فريد للرابط الطويل',
-          'إنشاء نقطة نهاية GET لإعادة التوجيه 302 ومعالجة الروابط غير الصالحة بـ 400/404',
-        ]
-      ),
-      makeTopic(
-        3,
-        2,
-        'MongoDB & Mongoose',
-        'Emam Academy Express & Mongo',
-        [
-          'ربط التطبيق بقاعدة بيانات MongoDB باستخدام Mongoose',
-          'تصميم Schema يحتوي على الرابط الأصلي والـ Short Code وعدّاد الزيارات',
-        ],
-        [
-          'حفظ الروابط في MongoDB وتحديث عداد clicks عند كل زيارة',
-          'اختبار جميع المسارات والتأكد من حفظ البيانات واسترجاعها',
+          'إنشاء مشروع Node + TS وتفعيل strict: true في tsconfig.json',
+          'كتابة Domain Models ووظائف محددة الأنواع بدون any',
         ]
       ),
     ],
-    project: {
-      title: 'URL Shortener API',
-      requirements: [
-        'استقبال رابط طويل وتوليد Short Code فريد، وإعادة التوجيه التلقائي (302 Redirect) عند زيارة الرابط المختصر.',
-        'تخزين الروابط في MongoDB عبر Mongoose، وعدّاد لعدد الزيارات (clicks)، ومعالجة الروابط غير الصالحة بأكواد HTTP 400/404.',
-      ],
-    },
   },
   {
     number: 4,
+    title: 'Advanced TypeScript for Backend',
     hours: 6,
-    task: 'تحويل مشروع صغير إلى TypeScript مع إعداد tsconfig.json وتعريف Request/Response Types',
+    task: 'بناء مغلف استجابة عام Generic ApiResponse<T> وفئات أخطاء مخصصة محددة الأنواع (Custom Typed Error Classes) في TypeScript.',
     topics: [
       makeTopic(
         4,
         1,
-        'TypeScript Basics & Compiling',
-        'Elzero TypeScript',
+        'Type Assertions & Guards, Classes & OOP TS, Generics, Error Handling with TS, TS with Node Modules, Third-Party Libraries Safely',
+        'دروس 51–56',
+        'Ultimate NodeJS — Lessons 51–56',
         [
-          'استخدام الأنواع الأساسية وInterfaces وTypes في TypeScript',
-          'فهم خيارات tsconfig.json الأساسية وعملية التحويل إلى JavaScript',
+          'استخدام Type Guards وGenerics لكتابة كود مرن وآمن الأنواع',
+          'بناء Custom Error Classes وإدارة المكتبات الخارجية في TS بأمان',
         ],
         [
-          'تهيئة TypeScript وإعداد ملف tsconfig.json بالمشروع',
-          'تجهيز سكربت البناء والتشغيل في package.json بدون أخطاء أنواع',
-        ]
-      ),
-      makeTopic(
-        4,
-        2,
-        'TypeScript inside Express',
-        'Youssef Abbas TS + Express',
-        [
-          'تحديد أنواع Request وResponse وNextFunction في مسارات Express',
-          'تخصيص أنواع params وbody وquery لمنع أخطاء وقت التشغيل',
-        ],
-        [
-          'تحويل مسارات مشروع صغير سابق إلى ملفات .ts مع Typed Request/Response',
-          'التحقق من نجاح tsc --noEmit بدون تحذيرات أو أخطاء',
+          'بناء interface/type ApiResponse<T> يدعم النجاح والخطأ',
+          'إنشاء Custom Error Classes مع كود HTTP والتحقق بـ Type Guards',
         ]
       ),
     ],
   },
   {
     number: 5,
+    title: 'Node.js Internals Part 1',
     hours: 6,
-    task: 'إعادة هيكلة API سابق بنمط MVC مع التحقق من المدخلات وفصل المتغيرات في .env',
+    task: 'بناء معالج ملفات CSV/Logs موفر للذاكرة باستخدام Node.js Streams بدلاً من fs.readFile.',
     topics: [
       makeTopic(
         5,
         1,
-        'MVC Architecture',
-        'MVC & Validation (المصدر 1)',
+        'Node Internals Intro, Process & Environment, File System fs, Path & OS, Buffers & Binary Data, Streams',
+        'دروس 57–62',
+        'Ultimate NodeJS — Lessons 57–62',
         [
-          'فصل المسؤوليات بين Routes وControllers وModels/Services',
-          'تنظيم هيكل المجلدات لتسهيل الصيانة والتوسع',
+          'التعامل مع process.env وfs وpath وos وBuffers في Node.js',
+          'استخدام Readable/Writable/Transform Streams لمعالجة الملفات الكبيرة بدون استهلاك الذاكرة',
         ],
         [
-          'تقسيم ملفات API السابق إلى controllers وmodels وroutes',
-          'نقل منطق المعالجة من المسارات إلى دوال Controllers واضحة',
-        ]
-      ),
-      makeTopic(
-        5,
-        2,
-        'Server-Side Validation (express-validator/zod)',
-        'Youssef Abbas Node API',
-        [
-          'التحقق من صحة البيانات الواردة في body وparams قبل تنفيذ المنطق',
-          'إرجاع رسائل خطأ موحدة وواضحة بكود 400 عند فشل التحقق',
-        ],
-        [
-          'إضافة قواعد validation باستخدام express-validator أو zod',
-          'اختبار إرسال مدخلات ناقصة أو خاطئة والتأكد من رفضها',
-        ]
-      ),
-      makeTopic(
-        5,
-        3,
-        'Environment Variables (dotenv)',
-        'MVC & Validation (المصدر 1)',
-        [
-          'فصل المفاتيح السرية وروابط قواعد البيانات عن الكود المصدري',
-          'إنشاء ملف .env.example لتوثيق المتغيرات المطلوبة للتشغيل',
-        ],
-        [
-          'نقل PORT وDB_URI إلى ملف .env وتحميلها عبر dotenv',
-          'التأكد من إضافة .env إلى .gitignore',
+          'إنشاء Readable وTransform Stream لمعالجة سطور CSV/Log',
+          'ربط الـ Streams باستخدام pipeline ومعالجة الأخطاء',
         ]
       ),
     ],
   },
   {
     number: 6,
+    title: 'Node.js Internals Part 2',
     hours: 6,
-    task: 'المشروع الحقيقي 2: Online Shop / Events CRUD API (راجع تفاصيل المشاريع بالأسفل)',
+    task: 'تفريغ مهمة ثقيلة على المعالج (CPU-heavy) إلى Worker Thread وإطلاق أحداث التقدم عبر EventEmitter.',
     topics: [
       makeTopic(
         6,
         1,
-        'CRUD Application (Part I: MongoDB)',
-        'KMR Script CRUD App',
+        'EventEmitter, Timers & Scheduling, Child Processes & Workers, Networking Basics, Crypto & Security Basics, Node Error Handling, Config & Best Practices',
+        'دروس 63–69',
+        'Ultimate NodeJS — Lessons 63–69',
         [
-          'تنفيذ عمليات الإنشاء والقراءة والتعديل والحذف الكاملة عبر Mongoose',
-          'هيكلة المشروع بنمط MVC نظيف مكتوب بـ TypeScript',
+          'بناء أنظمة مبنية على الأحداث باستخدام EventEmitter',
+          'استخدام Worker Threads وChild Processes لتفادي حجب الـ Event Loop',
+          'فهم أساسيات Crypto والشبكات ومعالجة أخطاء Node وإدارة الإعدادات',
         ],
         [
-          'بناء نماذج ومسارات CRUD للمنتجات أو الفعاليات بـ TypeScript',
-          'ربط التحقق من المدخلات عبر express-validator أو zod',
-        ]
-      ),
-      makeTopic(
-        6,
-        2,
-        'CRUD Application (Part II: Auth Basics)',
-        'Emam Academy App',
-        [
-          'فهم أساسيات المصادقة وحماية مسارات التعديل والحذف',
-          'فصل إعدادات التطبيق والبيئة بشكل آمن داخل .env',
-        ],
-        [
-          'إضافة مسارات تسجيل المستخدم وتسجيل الدخول الأساسية',
-          'اختبار دورة CRUD كاملة مع التحقق من المدخلات وإعدادات .env',
+          'تشغيل مهمة حسابية ثقيلة داخل Worker Thread',
+          'استخدام EventEmitter لإرسال تحديثات التقدم عند انتهاء كل مرحلة',
         ]
       ),
     ],
-    project: {
-      title: 'Online Shop / Events CRUD API',
-      requirements: [
-        'إدارة المنتجات أو الفعاليات (إنشاء، قراءة، تعديل، حذف) مع هيكلية MVC نظيفة.',
-        'كتابة الكود بـ TypeScript، والتحقق من المدخلات عبر express-validator أو zod، وفصل الإعدادات في .env.',
-      ],
-    },
   },
   {
     number: 7,
+    title: 'Backend & HTTP Deep Dive',
     hours: 6,
-    task: 'بناء تطبيق معرض صور محلي مع تشفير كلمات المرور بـ bcrypt وتسجيل الدخول عبر Sessions',
+    task: 'تصميم مواصفات REST API كاملة (Endpoints, Methods, Status Codes, JSON Payloads) على ورق أو ملف Markdown.',
     topics: [
       makeTopic(
         7,
         1,
-        'File Uploads (multer)',
-        'File Uploads & Sessions (المصدر 1)',
+        'Intro to Backend, HTTP Deep Dive, HTTP Methods, Status Codes, Designing Clean APIs, Beyond REST, API Data Formats, Infrastructure Perspective, Choosing a Framework',
+        'دروس 70–78',
+        'Ultimate NodeJS — Lessons 70–78',
         [
-          'إعداد multer لاستقبال الصور وتحديد مجلد الحفظ وأسماء الملفات',
-          'فلترة أنواع الملفات المسموحة وتحديد الحد الأقصى لحجم الصورة',
+          'فهم دورة HTTP الكاملة واختيار Methods وStatus Codes المناسبة',
+          'تصميم REST APIs نظيفة ومعرفة الفروق بين REST والبدائل الأخرى',
         ],
         [
-          'إنشاء مسار لرفع الصور محلياً باستخدام multer',
-          'تقديم الصور المرفوعة بشكل آمن لعرضها في معرض الصور',
-        ]
-      ),
-      makeTopic(
-        7,
-        2,
-        'Sessions & Cookies',
-        'File Uploads & Sessions (المصدر 1)',
-        [
-          'فهم دور Cookies في تتبع الجلسة بين المتصفح والخادم',
-          'تهيئة express-session وإعداد خصائص الأمان الأساسية للـ Cookie',
-        ],
-        [
-          'تفعيل جلسات المستخدمين وتخزين معرف المستخدم بعد تسجيل الدخول',
-          'إنشاء middleware للتحقق من وجود جلسة نشطة قبل السماح بالرفع',
-        ]
-      ),
-      makeTopic(
-        7,
-        3,
-        'Hashing (bcrypt, SHA-256) & Session-Based Auth',
-        'Youssef Abbas Node API',
-        [
-          'التمييز بين التشفير أحادي الاتجاه (Hashing) والتشفير ثنائي الاتجاه',
-          'تجزئة كلمات المرور باستخدام bcrypt مع Salt والتحقق منها عند الدخول',
-        ],
-        [
-          'تشفير كلمة المرور بـ bcrypt عند إنشاء الحساب',
-          'مقارنة كلمة المرور المدخلة عند تسجيل الدخول وإنشاء الجلسة',
+          'كتابة ملف Markdown يوثق Endpoints والـ Payloads والـ Status Codes',
+          'مراجعة اتساق تسمية المسارات وحالات الخطأ',
         ]
       ),
     ],
   },
   {
     number: 8,
+    title: 'Express.js Mastery Part 1',
     hours: 6,
-    task: 'رفع صور المنتجات والمستخدمين إلى Cloudinary وحذفها مع حماية المسارات عبر JWT',
+    task: 'بناء Express API منظم بموجهات مقسمة (Modular Routers)، وMiddleware مخصص لتسجيل الطلبات، وفصل نظيف للـ Controllers.',
     topics: [
       makeTopic(
         8,
         1,
-        'Object Storage (AWS S3 / Cloudinary)',
-        'Youssef Abbas Cloudinary',
+        'Express Fundamentals, Routing Mastery, Middleware, Request & Response Deep Dive, Structuring Real Projects',
+        'دروس 79–83',
+        'Ultimate NodeJS — Lessons 79–83',
         [
-          'رفع الملفات والصور سحابياً بدلاً من التخزين المحلي على الخادم',
-          'حذف الصور القديمة من التخزين السحابي عند التحديث أو الحذف',
+          'إتقان Routing وMiddleware chain والتعامل المتقدم مع Request/Response',
+          'تنظيم هيكلية مشروع Express حقيقي بفصل Routes عن Controllers',
         ],
         [
-          'ربط حساب Cloudinary وتخزين المفاتيح في .env',
-          'رفع صور المنتجات والمستخدمين وحفظ الرابط والـ public_id في القاعدة',
-          'تفعيل حذف الصورة من Cloudinary عند حذف السجل',
-        ]
-      ),
-      makeTopic(
-        8,
-        2,
-        'CSR vs SSR',
-        'Codezone REST & JWT',
-        [
-          'المقارنة بين Client-Side Rendering وServer-Side Rendering في تطبيقات الويب',
-          'فهم دور الـ REST API في خدمة تطبيقات CSR والموبايل',
-        ],
-        [
-          'توثيق الفروق الرئيسية ومتى نعتمد واجهة REST JSON',
-          'مراجعة تصميم استجابات API لتكون مستقلة عن واجهة العرض',
-        ]
-      ),
-      makeTopic(
-        8,
-        3,
-        'REST APIs & JWT Authentication',
-        'Codezone REST & JWT',
-        [
-          'توليد والتحقق من JSON Web Tokens (JWT) للمصادقة عديمة الحالة',
-          'إنشاء Auth Middleware لحماية المسارات الخاصة واستخراج بيانات المستخدم',
-        ],
-        [
-          'إصدار JWT عند تسجيل الدخول وتمريره في Authorization Bearer Header',
-          'حماية مسارات رفع وحذف الصور باستخدام JWT Middleware',
+          'إنشاء Modular Routers وربطها في التطبيق الرئيسي',
+          'كتابة Custom Logging Middleware وفصل منطق Controllers',
         ]
       ),
     ],
   },
   {
     number: 9,
+    title: 'Express.js Mastery Part 2 (Production Patterns)',
     hours: 6,
-    task: 'المشروع الحقيقي 3: Blogging / E-Commerce REST API (راجع تفاصيل المشاريع بالأسفل)',
+    task: 'إضافة Middleware مركزي للأخطاء، التحقق من المدخلات، Pagination، ورفع الملفات إلى Express API الخاص بك.',
     topics: [
       makeTopic(
         9,
         1,
-        'Advanced MongoDB Queries (Pagination, Filtering, Population)',
-        'MongoDB Queries (المصدر 1)',
+        'Input Validation, Error Handling Like a Pro, Logging & Debugging, Security Essentials, Pagination & Filtering, File Handling & Static Content',
+        'دروس 84–89',
+        'Ultimate NodeJS — Lessons 84–89',
         [
-          'تنفيذ Pagination باستخدام skip وlimit وحساب عدد الصفحات',
-          'بناء فلاتر بحث ديناميكية وترتيب النتائج وربط العلاقات عبر populate()',
+          'تطبيق Input Validation وCentralized Error Handling احترافي',
+          'إضافة أساسيات الأمان وPagination/Filtering والتعامل مع رفع الملفات',
         ],
         [
-          'إضافة Pagination وFiltering لمسار عرض المقالات أو المنتجات',
-          'استخدام populate() لجلب بيانات الكاتب أو التصنيف مع كل عنصر',
-        ]
-      ),
-      makeTopic(
-        9,
-        2,
-        'REST API Project Patterns',
-        'Node.js API Projects',
-        [
-          'إدارة صلاحيات الأدوار (user/admin) وتنفيذ Access & Refresh Tokens',
-          'هيكلة مشروع متكامل يجمع المصادقة ورفع الصور سحابياً',
-        ],
-        [
-          'تطبيق نظام صلاحيات user/admin لحماية مسارات الإدارة',
-          'إعداد Access & Refresh Tokens وربط رفع الصور بـ Cloudinary أو S3',
+          'إضافة Centralized Error Middleware وInput Validation',
+          'تفعيل Pagination/Filtering وميزة رفع الملفات في الـ API',
         ]
       ),
     ],
-    project: {
-      title: 'Blogging / E-Commerce REST API',
-      requirements: [
-        'نظام مستخدمين متكامل (تسجيل، دخول، صلاحيات user/admin) مع إدارة مقالات أو منتجات مرفوعة صورها سحابياً.',
-        'مصادقة بـ JWT (Access & Refresh Tokens)، ورفع الصور على Cloudinary أو AWS S3، ودعم Pagination وFiltering.',
-      ],
-    },
   },
   {
     number: 10,
+    title: 'Fastify Framework',
     hours: 6,
-    task: 'إضافة تسجيل الدخول عبر Google/GitHub باستخدام passport.js وتفعيل express-rate-limit وhelmet',
+    task: 'إعادة بناء CRUD API صغير باستخدام Fastify مع التحقق عبر JSON Schema والـ Encapsulated Plugins.',
     topics: [
       makeTopic(
         10,
         1,
-        'OAuth 2.0 & passport.js',
-        'OAuth & Security (المصدر 1)',
+        'Why Fastify, Core Concepts, Schema-First Development, Hooks & Lifecycle, Plugins & Encapsulation, Fastify Production Patterns',
+        'دروس 90–95',
+        'Ultimate NodeJS — Lessons 90–95',
         [
-          'فهم تدفق OAuth 2.0 ومفاهيم Client ID وClient Secret وCallback URL',
-          'تهيئة passport.js مع استراتيجيات Google أو GitHub لتسجيل الدخول',
+          'فهم مميزات Fastify وتطوير Schema-First وLifecycle Hooks',
+          'بناء Encapsulated Plugins وأنماط الإنتاج في Fastify',
         ],
         [
-          'إنشاء تطبيق OAuth في Google أو GitHub وإعداد Callback Route',
-          'ربط حساب المستخدم العائد من المزود بقاعدة البيانات وإصدار الجلسة/التوكن',
-        ]
-      ),
-      makeTopic(
-        10,
-        2,
-        'API Security (OWASP, CORS, Helmet, Rate Limiting)',
-        'Backend Web Security',
-        [
-          'التعرف على أبرز ثغرات OWASP وكيفية تأمين ترويسات HTTP بـ helmet',
-          'ضبط سياسات CORS وتقييد معدل الطلبات بـ express-rate-limit لمنع الهجمات',
-        ],
-        [
-          'تفعيل helmet وضبط CORS للنطاقات المسموح بها فقط',
-          'تطبيق express-rate-limit على مسارات تسجيل الدخول والـ API',
+          'بناء مسارات CRUD في Fastify مع JSON Schema Validation',
+          'تنظيم المسارات داخل Encapsulated Plugins',
         ]
       ),
     ],
   },
   {
     number: 11,
+    title: 'NestJS Part 1 (Architecture & DI)',
     hours: 6,
-    task: 'نظام تسجيل مستخدمين يرسل بريد تأكيد عبر SMTP مع تسجيل الأخطاء والطلبات في ملفات عبر winston',
+    task: 'إنشاء مشروع NestJS مع Feature Modules وServices تعتمد على Dependency Injection وDTOs باستخدام class-validator.',
     topics: [
       makeTopic(
         11,
         1,
-        'SMTP & Sending Emails (nodemailer)',
-        'SMTP & Emails (المصدر 1)',
+        'Why NestJS, Core Architecture, Controllers & Routing, Dependency Injection, DTOs & Validation',
+        'دروس 96–100',
+        'Ultimate NodeJS — Lessons 96–100',
         [
-          'فهم بروتوكول SMTP وإعداد Transporter باستخدام nodemailer',
-          'إرسال رسائل تأكيد الحساب بصيغة HTML مع التعامل مع أخطاء الإرسال',
+          'فهم معمارية NestJS القائمة على Modules وControllers وProviders',
+          'تطبيق Dependency Injection والتحقق عبر DTOs وclass-validator',
         ],
         [
-          'تهيئة nodemailer مع مزود SMTP اختباري أو فعلي عبر .env',
-          'إرسال بريد تأكيد تلقائي عند تسجيل مستخدم جديد',
-        ]
-      ),
-      makeTopic(
-        11,
-        2,
-        'Logging & Monitoring (winston, morgan, Health Checks)',
-        'Node.js Logging Best Practices',
-        [
-          'التمييز بين مستويات السجلات (info, warn, error) وتخزينها في ملفات',
-          'ربط morgan مع winston وإنشاء نقطة فحص /health لمراقبة الخدمة',
-        ],
-        [
-          'إعداد winston لحفظ الأخطاء والطلبات في ملفات logs منفصلة',
-          'إضافة نقطة نهاية GET /health تتحقق من جاهزية التطبيق والقاعدة',
+          'تهيئة مشروع NestJS وإنشاء Feature Module مع Service وController',
+          'إضافة DTOs مع class-validator وتفعيل ValidationPipe',
         ]
       ),
     ],
   },
   {
     number: 12,
+    title: 'NestJS Part 2 (Production Capabilities)',
     hours: 6,
-    task: 'المشروع الحقيقي 4: Task Grading Hub API (راجع تفاصيل المشاريع بالأسفل)',
+    task: 'تنفيذ Auth Guards مخصصة، وException Filters، وResponse Interceptors داخل NestJS.',
     topics: [
       makeTopic(
         12,
         1,
-        'Unit & Integration Testing (jest, supertest)',
-        'Tresmerge Unit Testing',
+        'Pipes/Guards/Interceptors/Filters, Modular Architecture, Middleware & Lifecycle, Logging & Config, Error Handling, Advanced NestJS',
+        'دروس 101–106',
+        'Ultimate NodeJS — Lessons 101–106',
         [
-          'كتابة اختبارات وحدة (Unit Tests) للمنطق المساعد باستخدام Jest',
-          'كتابة اختبارات تكامل (Integration Tests) لنقاط النهاية باستخدام Supertest',
+          'استخدام Pipes وGuards وInterceptors وException Filters في دورة الطلب',
+          'إدارة Config وLogging والمعمارية المعيارية المتقدمة في NestJS',
         ],
         [
-          'إعداد Jest وSupertest واختبار مسارات تسليم وتقييم المهام',
-          'التحقق من نجاح جميع الاختبارات في بيئة الاختبار',
-        ]
-      ),
-      makeTopic(
-        12,
-        2,
-        'API Documentation (Swagger/OpenAPI)',
-        'Swagger Docs (المصدر 1)',
-        [
-          'توثيق المسارات والمدخلات والمخرجات وفق معيار OpenAPI/Swagger',
-          'توفير واجهة Swagger UI تفاعلية لتجربة الـ API بسهولة',
-        ],
-        [
-          'إضافة توثيق Swagger لمسارات Task Grading Hub API',
-          'ربط التنبيهات البريدية عبر SMTP وحماية الـ API والتسجيل بـ winston',
+          'بناء Custom Auth Guard وException Filter مخصص',
+          'إضافة Response Interceptor لتوحيد شكل استجابة الـ API',
         ]
       ),
     ],
-    project: {
-      title: 'Task Grading Hub API',
-      requirements: [
-        'منصة لتسليم المهام وتقييمها من المدربين مع إرسال تنبيهات بريدية عند التقييم.',
-        'OAuth 2.0، حماية API (Helmet, CORS, Rate Limiting)، SMTP، توثيق Swagger، تسجيل بـ winston، واختبارات Jest + Supertest.',
-      ],
-    },
   },
   {
     number: 13,
+    title: 'Database Architecture & PostgreSQL Part 1',
     hours: 6,
-    task: 'تصميم Schema لنظام حجوزات بـ 4 جداول مترابطة (1:N وM:N) وتنفيذ استعلامات JOIN وINDEX',
+    task: 'تصميم Schema مُطبّع (3NF) في PostgreSQL لتطبيق متعدد الجداول مع Foreign Keys وConstraints.',
     topics: [
       makeTopic(
         13,
         1,
-        'SQL Syntax (PostgreSQL)',
-        'Mohamed Gbreel PostgreSQL',
+        'Database Fundamentals, SQL vs NoSQL, Data Modeling, Transactions, Indexing, Pagination, Caching, Security',
+        'دروس 117–127',
+        'Ultimate NodeJS — Lessons 117–127',
         [
-          'كتابة أوامر SQL الأساسية (CREATE, SELECT, INSERT, UPDATE, DELETE)',
-          'استخدام JOIN بمختلف أنواعه لربط الجداول واستخراج البيانات',
+          'المقارنة بين SQL وNoSQL وفهم أساسيات النمذجة وTransactions وIndexing',
+          'فهم استراتيجيات Pagination وCaching وأمان قواعد البيانات',
         ],
         [
-          'إنشاء 4 جداول مترابطة لنظام الحجوزات في PostgreSQL',
-          'كتابة استعلامات JOIN لعرض تفاصيل الحجوزات والمستخدمين والخدمات',
+          'تحديد الكيانات والعلاقات المطلوبة لتطبيق متعدد الجداول',
+          'توثيق الفهارس (Indexes) والقيود المطلوبة للأداء والأمان',
         ]
       ),
       makeTopic(
         13,
         2,
-        'Relational Database Design & Normalization (ACID, Indexes)',
-        'Backend Databases',
+        'PostgreSQL Foundations, Data Types, Keys & Constraints, Relationships & Normalization',
+        'دروس 128–131',
+        'Ultimate NodeJS — Lessons 128–131',
         [
-          'تصميم علاقات 1:N وM:N باستخدام المفاتيح الأجنبية وجداول الربط',
-          'تطبيق التطبيع (Normalization) وفهم خصائص ACID ودور الـ Indexes في الأداء',
+          'إتقان أنواع البيانات في PostgreSQL والمفاتيح الأساسية والأجنبية والقيود',
+          'تطبيق Normalization حتى 3NF وبناء العلاقات 1:N وM:N',
         ],
         [
-          'مراجعة الجداول لضمان تطبيق التطبيع ومنع تكرار البيانات',
-          'إضافة INDEX على الأعمدة كثيرة البحث وقياس أثره في الاستعلام',
+          'كتابة ملف SQL لتعريف الجداول والعلاقات والـ Constraints بـ 3NF',
+          'التحقق من سلامة الروابط المرجعية (Foreign Keys)',
         ]
       ),
     ],
   },
   {
     number: 14,
+    title: 'PostgreSQL Mastery & Node Integration',
     hours: 6,
-    task: 'تهيئة Prisma مع PostgreSQL وتنفيذ Migrations وبناء CRUD كامل بعلاقات الجداول',
+    task: 'كتابة استعلامات SQL معلماتية (Parameterized)، ومعاملات (BEGIN/COMMIT/ROLLBACK)، وفحوصات EXPLAIN ANALYZE في Node.js.',
     topics: [
       makeTopic(
         14,
         1,
-        'SQL inside Node.js (pg)',
-        'ORM & Migrations (المصدر 1)',
+        'Professional SQL Queries, Indexing & Performance, Transactions & Concurrency, PostgreSQL with Node.js, Advanced Postgres, Scaling Postgres',
+        'دروس 132–138',
+        'Ultimate NodeJS — Lessons 132–138',
         [
-          'الاتصال بـ PostgreSQL مباشرة من Node.js عبر مكتبة pg وConnection Pool',
-          'كتابة استعلامات آمنة باستخدام Parameterized Queries لمنع SQL Injection',
+          'كتابة استعلامات SQL احترافية وتحليل الأداء عبر EXPLAIN ANALYZE',
+          'تنفيذ المعاملات (BEGIN/COMMIT/ROLLBACK) وربط PostgreSQL مع Node.js بأمان',
         ],
         [
-          'تجربة الاتصال بقاعدة PostgreSQL عبر pg وتنفيذ استعلام تجريبي',
-          'التحقق من تمرير المعاملات بشكل آمن في الاستعلامات',
-        ]
-      ),
-      makeTopic(
-        14,
-        2,
-        'ORMs (Prisma / Sequelize) & Database Migrations',
-        'Node.js Databases',
-        [
-          'نمذجة الجداول والعلاقات داخل ملف schema.prisma',
-          'إنشاء وتطبيق Database Migrations لتتبع تغييرات البنية بأمان',
-        ],
-        [
-          'تهيئة Prisma مع PostgreSQL وتنفيذ أول Migration بنجاح',
-          'بناء CRUD كامل يدعم العلاقات بين الجداول عبر Prisma Client',
+          'كتابة Parameterized Queries في Node.js لمنع SQL Injection',
+          'تنفيذ Transaction كاملة مع ROLLBACK عند الخطأ وفحص استعلام بـ EXPLAIN ANALYZE',
         ]
       ),
     ],
   },
   {
     number: 15,
+    title: 'MongoDB & Prisma ORM',
     hours: 6,
-    task: 'المشروع الحقيقي 5: Egyptian League Dashboard API (راجع تفاصيل المشاريع بالأسفل)',
+    task: 'تهيئة Prisma مع PostgreSQL، وتشغيل Migrations، وتنفيذ استعلامات CRUD علائقية.',
     topics: [
       makeTopic(
         15,
         1,
-        'Node.js Internals: Streams',
-        'Node.js Streams (عربي)',
+        'MongoDB Foundations, Document Modeling, Schema Design, CRUD Like a Pro',
+        'دروس 139–142',
+        'Ultimate NodeJS — Lessons 139–142',
         [
-          'فهم أنواع Streams (Readable, Writable, Transform) وتقليل استهلاك الذاكرة',
-          'استخدام pipe وpipeline لتصدير بيانات كبيرة على دفعات',
+          'فهم نمذجة المستندات (Embedding vs Referencing) في MongoDB',
+          'تنفيذ عمليات CRUD المتقدمة وتصميم Schemas فعالة',
         ],
-        [
-          'بناء نقطة نهاية لتصدير تقارير الدوري بصيغة CSV عبر Node.js Streams',
-          'التحقق من عدم تحميل كامل البيانات في الذاكرة دفعة واحدة',
-        ]
+        ['نمذجة مستندات علائقية وتجربة عمليات CRUD الأساسية']
       ),
       makeTopic(
         15,
         2,
-        'Worker Threads, Clustering, PM2',
-        'Node.js Threads & Streams',
+        'Why ORMs, ORM Concepts, Prisma Intro, Prisma Explained, Prisma with PostgreSQL',
+        'دروس 143–147',
+        'Ultimate NodeJS — Lessons 143–147',
         [
-          'تفريغ المهام الحسابية الثقيلة إلى Worker Threads دون تجميد الخادم',
-          'استغلال تعدد الأنوية عبر Clustering وإدارة العمليات بـ PM2',
+          'فهم دور ORMs وكيفية نمذجة العلاقات في schema.prisma',
+          'إدارة Database Migrations واستخدام Prisma Client مع PostgreSQL',
         ],
         [
-          'تجهيز قاعدة PostgreSQL مع Prisma وMigrations للفرق واللاعبين والمباريات',
-          'استخدام Worker Threads أو Clustering لمعالجة تقارير أو حسابات الترتيب',
+          'تهيئة Prisma مع PostgreSQL وتشغيل أول Migration',
+          'تنفيذ CRUD علائقي كامل عبر Prisma Client',
         ]
       ),
     ],
-    project: {
-      title: 'Egyptian League Dashboard API',
-      requirements: [
-        'لوحة بيانات للفرق واللاعبين والمباريات والترتيب مع تصدير تقارير كبيرة دون استهلاك الذاكرة.',
-        'قاعدة بيانات PostgreSQL مع Prisma ORM وMigrations، واستخدام Node.js Streams لتصدير CSV وWorker Threads / Clustering.',
-      ],
-    },
   },
   {
     number: 16,
+    title: 'Backend Caching & Redis',
     hours: 6,
-    task: 'بناء خادم محادثة فورية يدعم الغرف (Rooms) وحالة الاتصال اللحظية',
+    task: 'إضافة طبقة Cache-Aside باستخدام Redis مع TTL وإبطال الكاش (Cache Invalidation) إلى API متصل بقاعدة بيانات.',
     topics: [
       makeTopic(
         16,
         1,
-        'Real-Time Communication: WebSockets & Socket.io',
-        'Socket.io (المصدر 1)',
+        'Why Caching Matters, Core Caching Concepts, Production Caching Patterns, Redis Fundamentals, Redis with Node.js',
+        'دروس 148–152',
+        'Ultimate NodeJS — Lessons 148–152',
         [
-          'الفرق بين HTTP التقليدي واتصال WebSockets ثنائي الاتجاه',
-          'إعداد خادم Socket.io وإرسال واستقبال الأحداث (emit / on)',
+          'فهم أنماط التخزين المؤقت (Cache-Aside, TTL, Cache Invalidation)',
+          'ربط Redis بـ Node.js لتخزين البيانات متكررة الطلب وتسريع الاستجابة',
         ],
         [
-          'ربط Socket.io مع خادم Express/HTTP',
-          'تفعيل أحداث الانضمام للغرف (join room) وإرسال الرسائل الفورية',
-        ]
-      ),
-      makeTopic(
-        16,
-        2,
-        'Real-Time Chat Architecture',
-        'Backend Real-Time',
-        [
-          'إدارة غرف المحادثة وتتبع حالة اتصال المستخدمين (Online/Offline)',
-          'تأمين اتصالات Socket وبث الإشعارات داخل الغرفة المستهدفة فقط',
-        ],
-        [
-          'تتبع المستخدمين المتصلين وإشعار الغرفة عند الدخول أو الخروج',
-          'اختبار المحادثة الفورية بين أكثر من عميل في غرف مختلفة',
+          'تطبيق نمط Cache-Aside مع TTL للاستعلامات الثقيلة',
+          'إضافة Cache Invalidation تلقائي عند التعديل أو الحذف',
         ]
       ),
     ],
   },
   {
     number: 17,
+    title: 'Milestone Project 1: Booky (Medical Booking Platform)',
     hours: 6,
-    task: 'ربط بوابة دفع اختبارية (Sandbox) والتحقق من Webhook، وبناء Schema بسيط في GraphQL',
+    task: 'المشروع الرئيسي 1 (Booky): منصة حجز طبي متكاملة تدعم JWT + RBAC، ومواعيد خالية من التعارض، ومهام تذكير تلقائية في الخلفية، وتوثيق API.',
     topics: [
       makeTopic(
         17,
         1,
-        'Payment Gateways Integration (PayPal / Stripe & Webhooks)',
-        'Payments & GraphQL (المصدر 1)',
+        'Booky Setup & DB, JWT & RBAC, Doctors & Smart Slots, Booking Workflow, Reminders, Background Jobs & API Docs',
+        'دروس 153–157',
+        'Ultimate NodeJS — Lessons 153–157',
         [
-          'إنشاء جلسة دفع في بيئة Sandbox عبر Stripe أو PayPal',
-          'استقبال أحداث Webhook والتحقق من توقيعها الأمني قبل تأكيد الطلب',
+          'بناء مصادقة JWT مع صلاحيات RBAC للأطباء والمرضى',
+          'تصميم منطق Smart Slots لمنع تعارض المواعيد وإدارة دورة الحجز',
+          'تشغيل مهام التذكير في الخلفية وتوثيق مسارات Booky API',
         ],
         [
-          'إنشاء مسار لبدء عملية الدفع الاختبارية وإرجاع رابط الدفع',
-          'بناء Webhook endpoint والتحقق من صحة التوقيع وتحديث حالة الدفع',
-        ]
-      ),
-      makeTopic(
-        17,
-        2,
-        'GraphQL Basics (Apollo Server)',
-        'Backend APIs',
-        [
-          'فهم الفروق بين REST وGraphQL ومفاهيم TypeDefs وQueries وMutations',
-          'تشغيل Apollo Server وكتابة Resolvers لجلب البيانات',
-        ],
-        [
-          'تعريف Schema بسيط في GraphQL مع Query وMutation',
-          'اختبار الاستعلامات عبر واجهة Apollo Sandbox',
-        ]
-      ),
-    ],
-  },
-  {
-    number: 18,
-    hours: 6,
-    task: 'المشروع الحقيقي 6: Real-Time Online Marketplace (راجع تفاصيل المشاريع بالأسفل)',
-    topics: [
-      makeTopic(
-        18,
-        1,
-        'Caching with Redis',
-        'Redis Caching (المصدر 1)',
-        [
-          'تخزين البيانات متكررة الطلب في Redis وتعيين مدة انتهاء (TTL)',
-          'تحديث أو إبطال الكاش (Cache Invalidation) عند تعديل البيانات',
-        ],
-        [
-          'ربط Redis بالتطبيق وتخزين استجابات الاستعلامات المتكررة مؤقتاً',
-          'إبطال الكاش تلقائياً عند إضافة أو تعديل المنتجات',
-        ]
-      ),
-      makeTopic(
-        18,
-        2,
-        'Task Scheduling',
-        'Backend Caching',
-        [
-          'جدولة المهام الدورية (Cron Jobs) لتنظيف البيانات أو إرسال التقارير',
-          'دمج GraphQL وSocket.io وبوابة الدفع في سوق إلكتروني متكامل',
-        ],
-        [
-          'دمج GraphQL API مع المحادثة الفورية بـ Socket.io في المشروع',
-          'ربط الدفع الإلكتروني مع Webhooks والتخزين المؤقت عبر Redis',
+          'إعداد قاعدة البيانات والمصادقة (JWT + RBAC)',
+          'تنفيذ منطق حجز المواعيد بدون تعارض + مهام التذكير + API Docs',
         ]
       ),
     ],
     project: {
-      title: 'Real-Time Online Marketplace',
+      title: 'Booky — Medical Booking Platform',
       requirements: [
-        'سوق إلكتروني يتيح للمشترين والبائعين التراسل لحظياً وإتمام عمليات الدفع الإلكتروني.',
-        'GraphQL API (Apollo Server)، محادثة فورية بـ Socket.io، بوابة دفع PayPal/Stripe مع Webhooks، وتخزين مؤقت عبر Redis.',
+        'JWT + RBAC (أطباء، مرضى، إدارة) مع حماية المسارات.',
+        'إدارة مواعيد ذكية خالية من التعارض (Conflict-free appointment slots).',
+        'مهام تذكير تلقائية في الخلفية (Automated reminder jobs) وتوثيق API كامل.',
       ],
     },
   },
   {
-    number: 19,
+    number: 18,
+    title: 'Milestone Project 2: WorkTrack Part 1 (HR & Workforce Platform)',
     hours: 6,
-    task: 'بناء Producer/Consumer باستخدام RabbitMQ أو BullMQ لإرسال الإيميلات ومعالجة المهام في الخلفية',
+    task: 'الجزء الأول من مشروع WorkTrack: إعداد Docker وJWT والصلاحيات وبناء نظام الموظفين والأقسام وجدولة الورديات.',
     topics: [
       makeTopic(
-        19,
+        18,
         1,
-        'Background Jobs & Message Queues (BullMQ, RabbitMQ)',
-        'RabbitMQ Crash Course بالعربي (عربي)',
+        'WorkTrack Setup & Docker, JWT & Roles, Employee & Department System, Shift Scheduling',
+        'دروس 158–161',
+        'Ultimate NodeJS — Lessons 158–161',
         [
-          'فهم نمط Producer/Consumer وفصل المهام البطيئة عن دورة الطلب والاستجابة',
-          'إدارة الطوابير وإعادة المحاولة (Retries) عند فشل المعالجة',
+          'تجهيز بيئة WorkTrack باستخدام Docker وإعداد JWT والأدوار الوظيفية',
+          'بناء وحدات الموظفين والأقسام وجدولة الورديات (Shift Scheduling)',
         ],
         [
-          'إنشاء Producer يضيف مهام إرسال الإيميلات إلى الطابور',
-          'إنشاء Consumer/Worker يعالج المهام في الخلفية مع دعم Retries',
-        ]
-      ),
-      makeTopic(
-        19,
-        2,
-        'Event Streaming (Kafka)',
-        'Kafka',
-        [
-          'التعرف على مفاهيم Topics وPartitions وProducers/Consumers في Kafka',
-          'التمييز بين حالات استخدام Message Queues وEvent Streaming',
-        ],
-        [
-          'مقارنة معمارية RabbitMQ/BullMQ مع Kafka وتحديد الأنسب لكل سيناريو',
-          'توثيق تدفق المهام في الخلفية ضمن المشروع',
+          'تشغيل حاويات المشروع بـ Docker وإعداد JWT & Roles',
+          'بناء مسارات الموظفين والأقسام وجدولة الورديات',
         ]
       ),
     ],
   },
   {
-    number: 20,
+    number: 19,
+    title: 'Milestone Project 2: WorkTrack Part 2 (HR & Workforce Platform)',
     hours: 6,
-    task: 'بناء API سريع بـ Fastify مع Schema Validation، ثم إنشاء أول خدمة بـ NestJS مع DI',
+    task: 'الجزء الثاني من مشروع WorkTrack: استيراد الموظفين عبر CSV Streams، وتتبع الحضور والانصراف، ومهام حساب الـ KPIs في الخلفية.',
+    topics: [
+      makeTopic(
+        19,
+        1,
+        'Bulk CSV Employee Import, Check-in/Check-out Attendance, Background Job Calculations, HR Dashboards & KPI APIs',
+        'دروس 162–165',
+        'Ultimate NodeJS — Lessons 162–165',
+        [
+          'استيراد بيانات الموظفين بكميات كبيرة عبر CSV Streams',
+          'تتبع الحضور والانصراف وحساب مؤشرات الأداء KPIs عبر مهام الخلفية',
+        ],
+        [
+          'تنفيذ مسار استيراد CSV عبر Streams وتسجيل الحضور/الانصراف',
+          'إضافة Background Jobs لحساب KPIs وتوفير APIs لوحة التحكم',
+        ]
+      ),
+    ],
+    project: {
+      title: 'WorkTrack — HR & Workforce Platform',
+      requirements: [
+        'إعداد Dockerized متكامل مع JWT والصلاحيات ونظام الموظفين والأقسام.',
+        'استيراد جماعي للموظفين عبر CSV Streams.',
+        'تتبع الورديات والحضور/الانصراف (Shift & Attendance tracking) ومهام حساب KPIs في الخلفية.',
+      ],
+    },
+  },
+  {
+    number: 20,
+    title: 'Milestone Project 3: HelpDesk Live Part 1 (Real-Time Support System)',
+    hours: 6,
+    task: 'الجزء الأول من مشروع HelpDesk Live: إعداد Docker وPrisma وSeed Data وبناء المصادقة والأدوار وتصنيفات التذاكر.',
     topics: [
       makeTopic(
         20,
         1,
-        'Fastify Framework',
-        'Fastify Course',
+        'HelpDesk Setup & Docker, Prisma & Seed Data, Auth, Roles & Ticket Categories',
+        'دروس 166–168',
+        'Ultimate NodeJS — Lessons 166–168',
         [
-          'إنشاء مسارات عالية الأداء في Fastify وتفعيل JSON Schema Validation',
-          'استخدام Plugins في Fastify لتنظيم المسارات والخدمات',
+          'تجهيز بيئة HelpDesk Live بـ Docker وPrisma مع بيانات أولية (Seed Data)',
+          'تنفيذ المصادقة والأدوار وإدارة تصنيفات تذاكر الدعم',
         ],
         [
-          'بناء API بسيط بـ Fastify مع التحقق من المدخلات عبر Schema Validation',
-          'اختبار سرعة واستجابة المسارات مع المدخلات الصحيحة والخاطئة',
-        ]
-      ),
-      makeTopic(
-        20,
-        2,
-        'NestJS Part 1 (Modules, Controllers, Services, DI)',
-        'Mahmoud Anani NestJS',
-        [
-          'فهم معمارية NestJS القائمة على Modules وControllers وProviders',
-          'تطبيق حقن الاعتماديات (Dependency Injection) لربط Services بالـ Controllers',
-        ],
-        [
-          'إنشاء مشروع NestJS جديد وبناء أول Module وController وService',
-          'حقن الخدمة داخل الـ Controller عبر Constructor Injection',
+          'إعداد Docker وPrisma وتشغيل Seed Data',
+          'بناء نظام Auth وRoles وتصنيفات التذاكر',
         ]
       ),
     ],
   },
   {
     number: 21,
+    title: 'Milestone Project 3: HelpDesk Live Part 2 (Real-Time Support System)',
     hours: 6,
-    task: 'المشروع الحقيقي 7: Async Order & Media Processor (NestJS + Queues) (راجع تفاصيل المشاريع بالأسفل)',
+    task: 'الجزء الثاني من مشروع HelpDesk Live: إسناد التذاكر، المحادثة الفورية عبر Socket.IO، ومراقبة SLA في الخلفية.',
     topics: [
       makeTopic(
         21,
         1,
-        'NestJS Part 2 (Guards, Pipes)',
-        'Youssef Abbas NestJS DI',
+        'Ticket Assignment & Workflows, Real-Time Chat with Socket.IO, SLA Monitoring & Background Jobs',
+        'دروس 169–171',
+        'Ultimate NodeJS — Lessons 169–171',
         [
-          'استخدام Pipes للتحقق من البيانات وتحويلها تلقائياً قبل الوصول للـ Controller',
-          'تطبيق Guards لحماية المسارات والتحقق من الصلاحيات والمصادقة',
+          'إدارة إسناد التذاكر وحالاتها وتدفق العمل',
+          'دمج المحادثة الفورية والإشعارات اللحظية بـ Socket.IO ومراقبة SLA في الخلفية',
         ],
         [
-          'إضافة ValidationPipe عام وحماية مسارات الطلبات بـ Guards',
-          'ربط نظام الطوابير (BullMQ أو RabbitMQ) لمعالجة الصور والفواتير في الخلفية',
-        ]
-      ),
-      makeTopic(
-        21,
-        2,
-        'Prisma/TypeORM & Swagger in NestJS',
-        'NestJS Socket.io',
-        [
-          'دمج PostgreSQL وPrisma أو TypeORM داخل وحدات NestJS',
-          'توليد توثيق Swagger تلقائياً لـ NestJS APIs',
-        ],
-        [
-          'تخزين الطلبات وحالة المعالجة في PostgreSQL عبر Prisma',
-          'تفعيل Swagger وتوثيق نقاط نهاية إنشاء ومتابعة الطلبات',
+          'تفعيل إسناد التذاكر والمحادثة الفورية بـ Socket.IO',
+          'إضافة SLA Monitoring عبر Background Jobs',
         ]
       ),
     ],
     project: {
-      title: 'Async Order & Media Processor',
+      title: 'HelpDesk Live — Real-Time Support System',
       requirements: [
-        'نظام طلبات يعالج المهام الثقيلة (ضغط الصور، توليد الفواتير، الإشعارات) في الخلفية دون تأخير المستخدم.',
-        'مبني بـ NestJS (Modules, Guards, Pipes, DI) مع PostgreSQL + Prisma ونظام طوابير BullMQ أو RabbitMQ مع Retries.',
+        'مبني بـ Docker + Prisma مع بيانات Seed وأدوار ومصادقة وتصنيفات تذاكر.',
+        'محادثة فورية للتذاكر وإشعارات لحظية عبر Socket.IO.',
+        'مراقبة اتفاقيات مستوى الخدمة (SLA) عبر مهام الخلفية.',
       ],
     },
   },
   {
     number: 22,
+    title: 'Career Gaps Closure (Testing & CI/CD Deployment)',
     hours: 6,
-    task: 'تطبيق Factory وSingleton وProxy في طبقة Services داخل مشروع TypeScript',
+    task: 'إضافة اختبارات Jest + Supertest وملف .github/workflows/ci.yml لأحد مشاريع التخرج الثلاثة ونشره على خادم فعلي (Railway / Render / VPS).',
     topics: [
       makeTopic(
         22,
         1,
-        'Design Patterns in TS: Creational (Singleton, Factory, Builder)',
-        'DevGeeks Design Patterns',
+        'Unit & Integration Testing with Jest & Supertest',
+        'وحدة خارجية 1',
+        'External Module 1 — Jest & Supertest',
         [
-          'فهم متى نستخدم Singleton لضمان نسخة واحدة ومتى نستخدم Factory وBuilder',
-          'كتابة أنماط الإنشاء بـ TypeScript مع الحفاظ على صرامة الأنواع',
+          'كتابة Unit Tests للمنطق الأساسي وIntegration Tests لمسارات API بـ Supertest',
+          'التحقق من تغطية الحالات الحدية والأخطاء في المشروع',
         ],
         [
-          'تطبيق Singleton لإدارة عميل مشترك داخل طبقة Services',
-          'تطبيق Factory لإنشاء مزودات أو معالجات مختلفة حسب النوع',
+          'إعداد Jest + Supertest في أحد المشاريع الثلاثة',
+          'كتابة اختبارات تعمل بنجاح لكل المسارات الرئيسية',
         ]
       ),
       makeTopic(
         22,
         2,
-        'Design Patterns in TS: Structural (Adapter, Facade, Proxy)',
-        'Passionate Coders Patterns',
+        'GitHub Actions CI/CD & Live Cloud Deployment on Railway/Render/VPS',
+        'وحدة خارجية 2',
+        'External Module 2 — CI/CD & Cloud Deployment',
         [
-          'تغليف المكتبات الخارجية بـ Adapter وتبسيط الواجهات المعقدة بـ Facade',
-          'استخدام Proxy للتحكم في الوصول أو التخزين المؤقت أو التسجيل قبل التنفيذ',
+          'إعداد Pipeline في GitHub Actions لتشغيل الاختبارات والبناء تلقائياً',
+          'نشر المشروع فعلياً على Railway أو Render أو VPS وتجربة الرابط المباشر',
         ],
         [
-          'تطبيق Proxy في طبقة Services لإضافة Caching أو Logging حول الخدمة',
-          'التأكد من نظافة الكود وقابلية اختباره بعد تطبيق الأنماط',
+          'إنشاء ملف .github/workflows/ci.yml لتشغيل الاختبارات عند كل Push',
+          'رفع المشروع ونشره للحصول على Live Deployed URL شغال',
         ]
       ),
     ],
-  },
-  {
-    number: 23,
-    hours: 6,
-    task: 'كتابة Dockerfile متعدد المراحل (Multi-Stage) وdocker-compose.yml يجمع Node.js + PostgreSQL + Redis',
-    topics: [
-      makeTopic(
-        23,
-        1,
-        'Behavioral Design Patterns (Observer, Strategy)',
-        'DevGeeks Behavioral Patterns',
-        [
-          'تبديل الخوارزميات ديناميكياً باستخدام Strategy Pattern',
-          'فك الارتباط بين الأحداث والمشتركين باستخدام Observer Pattern',
-        ],
-        [
-          'تطبيق Strategy أو Observer في سيناريو عملي كطرق الدفع أو الإشعارات',
-          'مراجعة نظافة التبعيات بين الكلاسات',
-        ]
-      ),
-      makeTopic(
-        23,
-        2,
-        'Docker & Docker Compose',
-        'Tresmerge Docker (عربي)',
-        [
-          'كتابة Dockerfile متعدد المراحل (Multi-Stage) لتقليل حجم صورة الإنتاج',
-          'تشغيل وربط عدة حاويات (Node.js + PostgreSQL + Redis) عبر docker-compose.yml',
-        ],
-        [
-          'كتابة Dockerfile متعدد المراحل يبني TypeScript ويشغل نسخة الإنتاج فقط',
-          'إنشاء docker-compose.yml وتشغيل التطبيق مع PostgreSQL وRedis محلياً',
-        ]
-      ),
-    ],
-  },
-  {
-    number: 24,
-    hours: 6,
-    task: 'المشروع الحقيقي 8: Production-Ready Dockerized Backend (التخرج) (راجع تفاصيل المشاريع بالأسفل)',
-    topics: [
-      makeTopic(
-        24,
-        1,
-        'CI/CD (GitHub Actions)',
-        'GitHub Actions CI/CD (عربي)',
-        [
-          'إنشاء Workflow في GitHub Actions لتشغيل الاختبارات والبناء تلقائياً عند كل Push',
-          'ربط مرحلة النشر التلقائي (CD) بعد نجاح الاختبارات',
-        ],
-        [
-          'كتابة ملف .github/workflows لتشغيل الاختبارات وبناء صورة Docker',
-          'التأكد من نجاح الـ Pipeline بالكامل على GitHub',
-        ]
-      ),
-      makeTopic(
-        24,
-        2,
-        'Real Cloud Deployment (VPS/Railway + Nginx)',
-        'GitHub Actions Tutorial',
-        [
-          'نشر الخدمة الحاوية على خادم فعلي (VPS أو Railway) مع إعداد Nginx كـ Reverse Proxy',
-          'التحقق من الجاهزية عبر /health وتوثيق Swagger وLogging منظم',
-        ],
-        [
-          'رفع مشروع التخرج وتشغيله مع Docker وdocker-compose على الخادم',
-          'اختبار الرابط المباشر (Live URL) ونقطة /health وتوثيق Swagger',
-        ]
-      ),
-    ],
-    project: {
-      title: 'Production-Ready Dockerized Backend',
-      requirements: [
-        'خدمة Backend متكاملة جاهزة للإنتاج ومرفوعة على خادم فعلي مع نشر تلقائي عند كل تحديث.',
-        'حاويات Docker & docker-compose، خط CI/CD عبر GitHub Actions، نقطة فحص /health، Logging منظم، وتوثيق Swagger.',
-      ],
-    },
   },
 ];
 
 export const INITIAL_PORTFOLIO_CHECKLIST: PortfolioChecklistItem[] = [
   {
     id: 'pf-1',
-    title: 'مشروع RESTful API متكامل بقاعدة بيانات علائقية (PostgreSQL + Prisma/TypeORM)',
-    description:
-      'يوضح إتقانك لتصميم الجداول، العلاقات، Migrations، الـ Pagination، ومعالجة الأخطاء الموحدة.',
+    title: 'اختبارات آلية شاملة (Jest & Supertest)',
+    description: 'تغطية المسارات والمنطق الأساسي باختبارات Unit وIntegration تعمل بنجاح.',
     checked: false,
   },
   {
     id: 'pf-2',
-    title: 'مشروع يثبت الأمان والمصادقة المتقدمة',
-    description:
-      'يحتوي على JWT مع Refresh Tokens، تشفير كلمات المرور، صلاحيات RBAC، Rate Limiting، والتحقق الصارم من المدخلات.',
+    title: 'توثيق API تفاعلي (Swagger / OpenAPI Docs)',
+    description: 'واجهة Swagger واضحة توضح كل المسارات والمدخلات والمخرجات.',
     checked: false,
   },
   {
     id: 'pf-3',
-    title: 'مشروع معمارية حديثة (NestJS + TypeScript) مع طوابير مهام (BullMQ/RabbitMQ) وRedis',
-    description:
-      'يبرز قدرتك على بناء أنظمة قابلة للتوسع ومعالجة المهام في الخلفية والتخزين المؤقت.',
+    title: 'حاويات جاهزة للتشغيل (Docker & docker-compose)',
+    description: 'Dockerfile وdocker-compose.yml لتشغيل التطبيق وقواعد البيانات بأمر واحد.',
     checked: false,
   },
   {
     id: 'pf-4',
-    title: 'مشروع يتضمن تكاملاً خارجياً (3rd-Party Integration)',
-    description:
-      'مثل رفع الملفات على AWS S3/Cloudinary، وبوابة دفع (Stripe/PayPal مع Webhooks)، أو إرسال البريد الإلكتروني.',
+    title: 'رابط نشر مباشر شغال (Live Deployed URL + CI/CD)',
+    description: 'مشروع مرفوع فعلياً على Railway/Render/VPS مع GitHub Actions CI/CD.',
     checked: false,
   },
   {
     id: 'pf-5',
-    title: 'اختبارات آلية وتوثيق واضح في كل مشروع',
-    description:
-      'ملف README.md يشرح طريقة التشغيل، متغيرات البيئة (.env.example)، رابط Swagger/Postman، واختبارات Jest/Supertest تعمل بنجاح.',
-    checked: false,
-  },
-  {
-    id: 'pf-6',
-    title: 'مشروع واحد على الأقل حاويته جاهزة ومرفوع فعلياً (Dockerized & Deployed)',
-    description:
-      'يحتوي على Dockerfile وdocker-compose.yml وGitHub Actions CI/CD مع رابط Live شغال يمكن للمقيم اختباره مباشرة.',
+    title: 'ملف README.md احترافي وواضح',
+    description: 'يشرح فكرة المشروع، المعمارية، متغيرات البيئة (.env.example)، وطريقة التشغيل.',
     checked: false,
   },
 ];

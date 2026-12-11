@@ -60,11 +60,7 @@ export function getNextAction(weeks: Week[], todayKey: string): NextActionResult
   // 1) Oldest topic due for spaced-repetition review (nextReviewAt <= today)
   const dueReviews = allTopics
     .filter((t) => t.nextReviewAt !== null && t.nextReviewAt <= todayKey)
-    .sort((a, b) => {
-      const aDate = a.nextReviewAt || '';
-      const bDate = b.nextReviewAt || '';
-      return aDate.localeCompare(bDate);
-    });
+    .sort((a, b) => (a.nextReviewAt || '').localeCompare(b.nextReviewAt || ''));
 
   if (dueReviews.length > 0) {
     const topic = dueReviews[0];
@@ -108,7 +104,7 @@ export function getNextAction(weeks: Week[], todayKey: string): NextActionResult
     }
   }
 
-  // 4) Fallback if there are any incomplete topics (e.g. learning with all items ticked or needs_review scheduled in future)
+  // 4) Fallback if there are any incomplete topics in core weeks
   const anyIncomplete = allTopics.find((t) => t.status !== 'done');
   if (anyIncomplete) {
     return { type: 'start_topic', topic: anyIncomplete };
@@ -122,6 +118,7 @@ export function getOverallStats(
   hoursPerWeek: number,
   todayKey: string
 ) {
+  const totalWeeks = weeks.length;
   const allTopics = weeks.flatMap((w) => w.topics);
   const totalTopics = allTopics.length;
   const completedTopics = allTopics.filter((t) => t.status === 'done').length;
@@ -129,7 +126,7 @@ export function getOverallStats(
     totalTopics === 0 ? 0 : Math.round((completedTopics / totalTopics) * 100);
 
   const firstIncompleteWeek = weeks.find((w) => !isWeekComplete(w));
-  const currentWeekNumber = firstIncompleteWeek ? firstIncompleteWeek.number : 24;
+  const currentWeekNumber = firstIncompleteWeek ? firstIncompleteWeek.number : totalWeeks;
 
   let remainingHours = 0;
   for (const week of weeks) {
@@ -145,6 +142,7 @@ export function getOverallStats(
   const estimatedCompletionDate = addDaysToLocalDate(todayKey, daysRemaining);
 
   return {
+    totalWeeks,
     totalTopics,
     completedTopics,
     progressPercent,

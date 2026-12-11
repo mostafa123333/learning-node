@@ -2,12 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   FolderGit2,
+  GraduationCap,
   Home,
   RotateCcw,
   Settings,
   X,
 } from 'lucide-react';
 import { DashboardView } from './components/DashboardView';
+import { InterviewPrepView } from './components/InterviewPrepView';
 import { LtrSpan } from './components/LtrText';
 import { ProjectsPortfolioView } from './components/ProjectsPortfolioView';
 import { ReviewQueueView } from './components/ReviewQueueView';
@@ -49,12 +51,10 @@ export function App() {
     }, 4500);
   }, []);
 
-  // Persist every state change to localStorage
   useEffect(() => {
     saveState(state);
   }, [state]);
 
-  // Check if user returned after 2+ missed days on app open
   useEffect(() => {
     const missedDays = diffDays(state.user.lastActiveDate, todayKey);
     if (missedDays >= 2) {
@@ -78,10 +78,10 @@ export function App() {
 
   const dueReviewsCount = useMemo(
     () =>
-      state.weeks
-        .flatMap((w) => w.topics)
-        .filter((t) => t.nextReviewAt !== null && t.nextReviewAt <= todayKey).length,
-    [state.weeks, todayKey]
+      [...state.weeks.flatMap((w) => w.topics), ...state.interviewTopics].filter(
+        (t) => t.nextReviewAt !== null && t.nextReviewAt <= todayKey
+      ).length,
+    [state.weeks, state.interviewTopics, todayKey]
   );
 
   const recordStudyActivity = useCallback(
@@ -114,16 +114,17 @@ export function App() {
       options?: { logActivity?: boolean }
     ) => {
       setState((prev) => {
-        const nextWeeks = prev.weeks.map((week) => ({
-          ...week,
-          topics: week.topics.map((topic) =>
-            topic.id === topicId ? updater(topic) : topic
-          ),
-        }));
+        const mapTopic = (topic: Topic) =>
+          topic.id === topicId ? updater(topic) : topic;
 
         return {
           ...prev,
-          weeks: nextWeeks,
+          foundationTopics: prev.foundationTopics.map(mapTopic),
+          weeks: prev.weeks.map((week) => ({
+            ...week,
+            topics: week.topics.map(mapTopic),
+          })),
+          interviewTopics: prev.interviewTopics.map(mapTopic),
           user: options?.logActivity ? recordStudyActivity(prev.user) : prev.user,
         };
       });
@@ -133,41 +134,38 @@ export function App() {
 
   const handleChangeTopicStatus = useCallback(
     (topicId: string, newStatus: TopicStatus) => {
-      let oldStatus: TopicStatus | null = null;
-      let weekHadProject = false;
-      let weekWasComplete = false;
-      let targetWeekNumber = 1;
+      const allTopics = [
+        ...state.foundationTopics,
+        ...state.weeks.flatMap((w) => w.topics),
+        ...state.interviewTopics,
+      ];
+      const targetTopic = allTopics.find((t) => t.id === topicId);
+      if (!targetTopic || targetTopic.status === newStatus) return;
 
-      for (const week of state.weeks) {
-        const found = week.topics.find((t) => t.id === topicId);
-        if (found) {
-          oldStatus = found.status;
-          targetWeekNumber = week.number;
-          weekHadProject = Boolean(week.project);
-          weekWasComplete = isWeekComplete(week);
-          break;
-        }
-      }
-
-      if (oldStatus === newStatus) return;
+      const oldStatus = targetTopic.status;
+      const targetWeek = state.weeks.find((w) => w.number === targetTopic.weekNumber);
+      const weekHadProject = Boolean(targetWeek?.project);
+      const weekWasComplete = targetWeek ? isWeekComplete(targetWeek) : false;
 
       const shouldLog =
         newStatus === 'learning' || newStatus === 'done' || newStatus === 'needs_review';
 
       setState((prev) => {
+        const applyStatus = (topic: Topic) =>
+          topic.id === topicId
+            ? {
+                ...topic,
+                status: newStatus,
+                nextReviewAt: newStatus === 'done' ? null : topic.nextReviewAt,
+              }
+            : topic;
+
         const nextWeeks = prev.weeks.map((week) => ({
           ...week,
-          topics: week.topics.map((topic) => {
-            if (topic.id !== topicId) return topic;
-            return {
-              ...topic,
-              status: newStatus,
-              nextReviewAt: newStatus === 'done' ? null : topic.nextReviewAt,
-            };
-          }),
+          topics: week.topics.map(applyStatus),
         }));
 
-        const updatedWeek = nextWeeks.find((w) => w.number === targetWeekNumber);
+        const updatedWeek = nextWeeks.find((w) => w.number === targetTopic.weekNumber);
         const weekNowComplete = updatedWeek ? isWeekComplete(updatedWeek) : false;
 
         if (weekHadProject && !weekWasComplete && weekNowComplete) {
@@ -180,12 +178,14 @@ export function App() {
 
         return {
           ...prev,
+          foundationTopics: prev.foundationTopics.map(applyStatus),
           weeks: nextWeeks,
+          interviewTopics: prev.interviewTopics.map(applyStatus),
           user: shouldLog ? recordStudyActivity(prev.user) : prev.user,
         };
       });
     },
-    [state.weeks, pushToast, recordStudyActivity]
+    [state.foundationTopics, state.weeks, state.interviewTopics, pushToast, recordStudyActivity]
   );
 
   const handleToggleOutcome = useCallback(
@@ -295,18 +295,19 @@ export function App() {
       }
 
       setState((prev) => {
+        const markMastered = (topic: Topic) =>
+          topic.id === topicId
+            ? {
+                ...topic,
+                status: 'done' as TopicStatus,
+                lastReviewedAt: nowIso,
+                nextReviewAt: null,
+              }
+            : topic;
+
         const nextWeeks = prev.weeks.map((week) => ({
           ...week,
-          topics: week.topics.map((topic) =>
-            topic.id === topicId
-              ? {
-                  ...topic,
-                  status: 'done' as TopicStatus,
-                  lastReviewedAt: nowIso,
-                  nextReviewAt: null,
-                }
-              : topic
-          ),
+          topics: week.topics.map(markMastered),
         }));
 
         const updatedWeek = nextWeeks.find((w) => w.number === targetWeekNumber);
@@ -321,6 +322,7 @@ export function App() {
         return {
           ...prev,
           weeks: nextWeeks,
+          interviewTopics: prev.interviewTopics.map(markMastered),
           user: recordStudyActivity(prev.user),
         };
       });
@@ -375,8 +377,14 @@ export function App() {
   }, [pushToast]);
 
   const openWeek = (weekNumber: number) => {
-    setSelectedWeekNumber(weekNumber);
-    setActiveTab('week');
+    if (weekNumber === -1) {
+      setActiveTab('interview');
+    } else if (weekNumber === 0) {
+      setActiveTab('dashboard');
+    } else {
+      setSelectedWeekNumber(weekNumber);
+      setActiveTab('week');
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -396,12 +404,15 @@ export function App() {
     state.weeks.find((w) => w.number === selectedWeekNumber) || state.weeks[0];
 
   const currentTopic = selectedTopicId
-    ? state.weeks.flatMap((w) => w.topics).find((t) => t.id === selectedTopicId) ||
-      null
+    ? [
+        ...state.foundationTopics,
+        ...state.weeks.flatMap((w) => w.topics),
+        ...state.interviewTopics,
+      ].find((t) => t.id === selectedTopicId) || null
     : null;
 
-  const navItems: {
-    id: Exclude<ActiveTab, 'topic'>;
+  const mobileNavItems: {
+    id: Exclude<ActiveTab, 'topic' | 'interview'>;
     label: string;
     icon: typeof Home;
     badge?: number;
@@ -418,11 +429,26 @@ export function App() {
     { id: 'settings', label: 'الإعدادات', icon: Settings },
   ];
 
-  const effectiveNavTab = activeTab === 'topic' ? 'week' : activeTab;
+  const sidebarNavItems: {
+    id: Exclude<ActiveTab, 'topic'>;
+    label: string;
+    icon: typeof Home;
+    badge?: number;
+  }[] = [
+    ...mobileNavItems.slice(0, 4),
+    { id: 'interview', label: 'تحضير الإنترفيو', icon: GraduationCap },
+    mobileNavItems[4],
+  ];
+
+  const effectiveNavTab =
+    activeTab === 'topic'
+      ? currentTopic?.weekNumber === -1
+        ? 'interview'
+        : 'week'
+      : activeTab;
 
   return (
     <div className="app-shell">
-      {/* Toasts */}
       {toasts.length > 0 && (
         <div className="toast-container" aria-live="polite">
           {toasts.map((toast) => (
@@ -446,16 +472,16 @@ export function App() {
       {/* Desktop Sidebar */}
       <aside className="desktop-sidebar">
         <div style={{ padding: '4px 8px' }}>
-          <div style={{ fontSize: '17px', fontWeight: 800, color: '#5eead4' }}>
-            <LtrSpan>Node.js Roadmap</LtrSpan>
+          <div style={{ fontSize: '16px', fontWeight: 800, color: '#5eead4' }}>
+            <LtrSpan>Node.js Mastery</LtrSpan>
           </div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-            خطة 24 أسبوعاً • <LtrSpan>Junior Backend</LtrSpan>
+            خطة {state.weeks.length} أسبوعاً • <LtrSpan>Junior Backend</LtrSpan>
           </div>
         </div>
 
         <nav style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          {navItems.map((item) => {
+          {sidebarNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = effectiveNavTab === item.id;
             return (
@@ -492,10 +518,10 @@ export function App() {
       {/* Mobile Top Header */}
       <header className="mobile-header">
         <div style={{ fontSize: '15px', fontWeight: 800, color: '#5eead4' }}>
-          <LtrSpan>Node.js Backend Roadmap</LtrSpan>
+          <LtrSpan>Node.js Backend Mastery</LtrSpan>
         </div>
         <div style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: 700 }}>
-          أسبوع {selectedWeekNumber}/24
+          أسبوع {selectedWeekNumber}/{state.weeks.length}
         </div>
       </header>
 
@@ -503,20 +529,32 @@ export function App() {
       <main className="main-content">
         {activeTab === 'dashboard' && (
           <DashboardView
+            foundationTopics={state.foundationTopics}
             weeks={state.weeks}
+            interviewTopics={state.interviewTopics}
             hoursPerWeek={state.user.hoursPerWeek}
             streak={streak}
             todayKey={todayKey}
             onSelectWeek={openWeek}
             onSelectTopic={openTopic}
             onChangeTopicStatus={handleChangeTopicStatus}
+            onOpenInterviewPrep={() => setActiveTab('interview')}
           />
         )}
 
         {activeTab === 'week' && (
           <WeekView
             week={currentWeek}
+            totalWeeks={state.weeks.length}
             onChangeWeek={openWeek}
+            onSelectTopic={openTopic}
+            onChangeTopicStatus={handleChangeTopicStatus}
+          />
+        )}
+
+        {activeTab === 'interview' && (
+          <InterviewPrepView
+            topics={state.interviewTopics}
             onSelectTopic={openTopic}
             onChangeTopicStatus={handleChangeTopicStatus}
           />
@@ -525,7 +563,7 @@ export function App() {
         {activeTab === 'topic' && currentTopic && (
           <TopicDetailView
             topic={currentTopic}
-            onBackToWeek={openWeek}
+            onBack={openWeek}
             onChangeStatus={handleChangeTopicStatus}
             onToggleOutcome={handleToggleOutcome}
             onToggleTaskStep={handleToggleTaskStep}
@@ -538,6 +576,7 @@ export function App() {
         {activeTab === 'review' && (
           <ReviewQueueView
             weeks={state.weeks}
+            interviewTopics={state.interviewTopics}
             todayKey={todayKey}
             onCompleteReview={handleCompleteReview}
             onMasterTopic={handleMasterTopic}
@@ -568,7 +607,7 @@ export function App() {
 
       {/* Mobile Bottom Navigation */}
       <nav className="bottom-nav" aria-label="التنقل الرئيسي">
-        {navItems.map((item) => {
+        {mobileNavItems.map((item) => {
           const Icon = item.icon;
           const isActive = effectiveNavTab === item.id;
           return (

@@ -3,12 +3,13 @@ import {
   Calendar,
   CheckCircle2,
   Flame,
+  GraduationCap,
   Play,
   RotateCcw,
   Sparkles,
   Trophy,
 } from 'lucide-react';
-import type { TopicStatus, Week } from '../types/roadmap';
+import type { Topic, TopicStatus, Week } from '../types/roadmap';
 import { formatArabicDate } from '../utils/dateUtils';
 import {
   getNextAction,
@@ -19,39 +20,46 @@ import {
 import { FormattedArabicText, LtrSpan } from './LtrText';
 
 interface DashboardViewProps {
+  foundationTopics: Topic[];
   weeks: Week[];
+  interviewTopics: Topic[];
   hoursPerWeek: number;
   streak: number;
   todayKey: string;
   onSelectWeek: (weekNumber: number) => void;
   onSelectTopic: (topicId: string) => void;
   onChangeTopicStatus: (topicId: string, status: TopicStatus) => void;
+  onOpenInterviewPrep: () => void;
 }
 
 export function DashboardView({
+  foundationTopics,
   weeks,
+  interviewTopics,
   hoursPerWeek,
   streak,
   todayKey,
   onSelectWeek,
   onSelectTopic,
   onChangeTopicStatus,
+  onOpenInterviewPrep,
 }: DashboardViewProps) {
   const stats = getOverallStats(weeks, hoursPerWeek, todayKey);
   const nextAction = getNextAction(weeks, todayKey);
+  const interviewDone = interviewTopics.filter((t) => t.status === 'done').length;
 
   return (
     <div className="section-stack">
       <header style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
         <h1 style={{ margin: 0, fontSize: '22px', fontWeight: 800 }}>
-          خارطة طريق <LtrSpan>Node.js & Backend</LtrSpan>
+          <LtrSpan>Ultimate NodeJS Backend Mastery</LtrSpan>
         </h1>
         <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-muted)' }}>
-          خطة <LtrSpan>24</LtrSpan> أسبوعاً حتى مستوى <LtrSpan>Junior Backend</LtrSpan>
+          خطة <LtrSpan>22</LtrSpan> أسبوعاً الأساسية • <LtrSpan>{hoursPerWeek}h / week</LtrSpan>
         </p>
       </header>
 
-      {/* Overall Progress & Key Metrics */}
+      {/* Overall Core Progress & Key Metrics */}
       <section className="card section-stack">
         <div
           style={{
@@ -63,7 +71,7 @@ export function DashboardView({
         >
           <div>
             <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-              التقدم الإجمالي
+              تقدم الكورس الأساسي (أسابيع 1–22)
             </div>
             <div style={{ fontSize: '28px', fontWeight: 800, color: '#5eead4' }}>
               <LtrSpan>{stats.progressPercent}%</LtrSpan>
@@ -103,7 +111,7 @@ export function DashboardView({
             <div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>الأسبوع الحالي</div>
               <div style={{ fontSize: '15px', fontWeight: 700 }}>
-                الأسبوع {stats.currentWeekNumber} من 24
+                الأسبوع {stats.currentWeekNumber} من {stats.totalWeeks}
               </div>
             </div>
           </div>
@@ -152,6 +160,67 @@ export function DashboardView({
         </div>
       </section>
 
+      {/* Foundation & Optional Interview Prep Row */}
+      <section
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+          gap: '12px',
+        }}
+      >
+        <div
+          className="card"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            borderColor: 'rgba(16, 185, 129, 0.35)',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: '12px', color: '#5eead4', fontWeight: 700 }}>
+              الأساسيات المكتملة مسبقاً
+            </div>
+            <div style={{ fontSize: '14px', fontWeight: 700 }}>
+              <LtrSpan>Lessons 1–8</LtrSpan> (مكتمل)
+            </div>
+          </div>
+          <span className="status-badge status-done">
+            {foundationTopics.filter((t) => t.status === 'done').length}/{foundationTopics.length}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenInterviewPrep}
+          className="card"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            textAlign: 'right',
+            borderColor: 'rgba(56, 189, 248, 0.35)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <GraduationCap size={20} color="#38bdf8" />
+            <div>
+              <div style={{ fontSize: '12px', color: '#7dd3fc', fontWeight: 700 }}>
+                مسار اختياري (مؤجل حالياً)
+              </div>
+              <div style={{ fontSize: '14px', fontWeight: 700 }}>
+                تحضير الإنترفيو (<LtrSpan>دروس 22–32</LtrSpan>)
+              </div>
+            </div>
+          </div>
+          <span className="status-badge status-learning">
+            {interviewDone}/{interviewTopics.length}
+          </span>
+        </button>
+      </section>
+
       {/* Next Action Card ("الخطوة الجاية") */}
       <section className="card card-highlight section-stack">
         <div
@@ -177,7 +246,11 @@ export function DashboardView({
           </span>
           {nextAction.type !== 'all_done' && (
             <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-              الأسبوع {nextAction.topic.weekNumber}
+              الأسبوع {nextAction.topic.weekNumber} •{' '}
+              <LtrSpan>
+                {nextAction.topic.lessonRef}
+                {nextAction.topic.durationLabel ? ` • ${nextAction.topic.durationLabel}` : ''}
+              </LtrSpan>
             </span>
           )}
         </div>
@@ -284,18 +357,18 @@ export function DashboardView({
             <Trophy size={28} color="#fcd34d" />
             <div>
               <div style={{ fontSize: '16px', fontWeight: 800, color: '#5eead4' }}>
-                مبروك! خلصت الـ 24 أسبوع بالكامل
+                مبروك! خلصت الـ 22 أسبوع الأساسية بالكامل
               </div>
               <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-                راجع قائمة البورتفوليو والمشاريع للتأكد من جاهزية حسابك على{' '}
-                <LtrSpan>GitHub</LtrSpan>.
+                تقدر دلوقتي تراجع مسار الإنترفيو (<LtrSpan>دروس 22–32</LtrSpan>) وتجهز
+                مشاريعك على <LtrSpan>GitHub</LtrSpan>.
               </div>
             </div>
           </div>
         )}
       </section>
 
-      {/* Quick Jump to All 24 Weeks */}
+      {/* Quick Jump to All 22 Core Weeks */}
       <section className="section-stack">
         <div
           style={{
@@ -305,7 +378,7 @@ export function DashboardView({
           }}
         >
           <h2 style={{ margin: 0, fontSize: '17px', fontWeight: 700 }}>
-            الانتقال السريع للأسابيع (1 – 24)
+            الانتقال السريع للأسابيع (1 – 22)
           </h2>
           <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
             اضغط على أي أسبوع للتفاصيل
@@ -365,6 +438,19 @@ export function DashboardView({
                       مشروع
                     </span>
                   )}
+                </div>
+
+                <div
+                  style={{
+                    fontSize: '11px',
+                    color: 'var(--text-secondary)',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    width: '100%',
+                  }}
+                >
+                  <LtrSpan>{week.title}</LtrSpan>
                 </div>
 
                 <div className="progress-track" style={{ height: '6px' }}>

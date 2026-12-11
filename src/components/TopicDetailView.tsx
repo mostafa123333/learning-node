@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ExternalLink,
   Link2,
+  PlayCircle,
   RotateCcw,
   Search,
 } from 'lucide-react';
@@ -15,7 +16,7 @@ import { FormattedArabicText, LtrSpan } from './LtrText';
 
 interface TopicDetailViewProps {
   topic: Topic;
-  onBackToWeek: (weekNumber: number) => void;
+  onBack: (weekNumber: number) => void;
   onChangeStatus: (topicId: string, status: TopicStatus) => void;
   onToggleOutcome: (topicId: string, outcomeId: string) => void;
   onToggleTaskStep: (topicId: string, stepId: string) => void;
@@ -33,7 +34,7 @@ const STATUS_OPTIONS: { value: TopicStatus; label: string }[] = [
 
 export function TopicDetailView({
   topic,
-  onBackToWeek,
+  onBack,
   onChangeStatus,
   onToggleOutcome,
   onToggleTaskStep,
@@ -55,6 +56,13 @@ export function TopicDetailView({
   const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(
     topic.resourceLabel
   )}`;
+
+  const backLabel =
+    topic.weekNumber === -1
+      ? 'العودة لتحضير الإنترفيو'
+      : topic.weekNumber === 0
+        ? 'العودة للرئيسية'
+        : `العودة للأسبوع ${topic.weekNumber}`;
 
   const handleSaveUrl = () => {
     const trimmed = urlDraft.trim();
@@ -84,19 +92,44 @@ export function TopicDetailView({
         <button
           type="button"
           className="btn btn-secondary"
-          onClick={() => onBackToWeek(topic.weekNumber)}
+          onClick={() => onBack(topic.weekNumber)}
         >
           <ArrowRight size={16} />
-          العودة للأسبوع {topic.weekNumber}
+          {backLabel}
         </button>
 
         <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-          الأسبوع {topic.weekNumber}
+          {topic.weekNumber === -1
+            ? 'تحضير الإنترفيو'
+            : topic.weekNumber === 0
+              ? 'الأساسيات'
+              : `الأسبوع ${topic.weekNumber}`}
         </span>
       </div>
 
       {/* Topic Header & Resource Link */}
       <section className="card section-stack">
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            alignSelf: 'flex-start',
+            fontSize: '12px',
+            fontWeight: 700,
+            color: '#5eead4',
+            background: 'var(--accent-soft)',
+            padding: '4px 12px',
+            borderRadius: '999px',
+          }}
+        >
+          <PlayCircle size={14} />
+          <LtrSpan>
+            {topic.lessonRef}
+            {topic.durationLabel ? ` • ${topic.durationLabel}` : ''}
+          </LtrSpan>
+        </div>
+
         <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 800 }}>
           <FormattedArabicText text={topic.name} />
         </h1>
@@ -133,7 +166,7 @@ export function TopicDetailView({
             }}
           >
             <Link2 size={16} />
-            {topic.resourceUrl ? 'تعديل الرابط' : 'إضافة رابط مباشر'}
+            {topic.resourceUrl ? 'تعديل رابط الدرس' : 'إضافة رابط الدرس المباشر'}
           </button>
         </div>
 

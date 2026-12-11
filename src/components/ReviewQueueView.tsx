@@ -1,11 +1,12 @@
 import { ArrowLeft, CalendarClock, CheckCircle2, RotateCcw } from 'lucide-react';
-import type { Week } from '../types/roadmap';
+import type { Topic, Week } from '../types/roadmap';
 import { diffDays, formatArabicDate } from '../utils/dateUtils';
 import { getIntervalForReviewCount } from '../utils/roadmapLogic';
-import { FormattedArabicText } from './LtrText';
+import { FormattedArabicText, LtrSpan } from './LtrText';
 
 interface ReviewQueueViewProps {
   weeks: Week[];
+  interviewTopics: Topic[];
   todayKey: string;
   onCompleteReview: (topicId: string) => void;
   onMasterTopic: (topicId: string) => void;
@@ -14,14 +15,16 @@ interface ReviewQueueViewProps {
 
 export function ReviewQueueView({
   weeks,
+  interviewTopics,
   todayKey,
   onCompleteReview,
   onMasterTopic,
   onSelectTopic,
 }: ReviewQueueViewProps) {
-  const scheduledTopics = weeks
-    .flatMap((w) => w.topics)
-    .filter((t) => t.nextReviewAt !== null);
+  const scheduledTopics = [
+    ...weeks.flatMap((w) => w.topics),
+    ...interviewTopics,
+  ].filter((t) => t.nextReviewAt !== null);
 
   const dueTopics = scheduledTopics
     .filter((t) => t.nextReviewAt! <= todayKey)
@@ -30,6 +33,11 @@ export function ReviewQueueView({
   const upcomingTopics = scheduledTopics
     .filter((t) => t.nextReviewAt! > todayKey)
     .sort((a, b) => a.nextReviewAt!.localeCompare(b.nextReviewAt!));
+
+  const getContextLabel = (topic: Topic) =>
+    topic.weekNumber === -1
+      ? 'تحضير الإنترفيو'
+      : `الأسبوع ${topic.weekNumber}`;
 
   return (
     <div className="section-stack">
@@ -82,7 +90,8 @@ export function ReviewQueueView({
                 >
                   <div>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                      الأسبوع {topic.weekNumber} • مراجعة رقم {topic.reviewCount}
+                      {getContextLabel(topic)} • <LtrSpan>{topic.lessonRef}</LtrSpan> • مراجعة
+                      رقم {topic.reviewCount}
                     </div>
                     <h3 style={{ margin: '4px 0', fontSize: '16px', fontWeight: 700 }}>
                       <FormattedArabicText text={topic.name} />
@@ -170,8 +179,9 @@ export function ReviewQueueView({
               >
                 <div>
                   <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                    الأسبوع {topic.weekNumber} • {formatArabicDate(topic.nextReviewAt!)} (بعد{' '}
-                    {daysUntil} {daysUntil === 1 ? 'يوم' : 'أيام'})
+                    {getContextLabel(topic)} • <LtrSpan>{topic.lessonRef}</LtrSpan> •{' '}
+                    {formatArabicDate(topic.nextReviewAt!)} (بعد {daysUntil}{' '}
+                    {daysUntil === 1 ? 'يوم' : 'أيام'})
                   </div>
                   <div style={{ fontSize: '15px', fontWeight: 700 }}>
                     <FormattedArabicText text={topic.name} />
